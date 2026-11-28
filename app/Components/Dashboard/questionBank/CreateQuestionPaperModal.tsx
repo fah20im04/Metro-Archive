@@ -1,7 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, X } from "lucide-react";
+import { Building2, ClipboardList, Loader2, X } from "lucide-react";
+import SelectField from "../../Form/SelectField";
+import { DEPARTMENTS } from "../../../data/auth";
+
+const EXAM_TYPES = ["Quiz", "Midterm", "Final", "Assignment", "Other"].map(
+  (type) => ({ value: type, label: type }),
+);
 
 export interface CreateQuestionPaperData {
   title: string;
@@ -96,7 +102,7 @@ export default function CreateQuestionPaperModal({
         if (e.target === e.currentTarget && !loading) onClose();
       }}
     >
-      <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-border bg-surface shadow-xl">
+      <div className="w-full max-w-2xl rounded-2xl border border-border bg-surface shadow-xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border p-5">
           <div>
@@ -148,16 +154,20 @@ export default function CreateQuestionPaperModal({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium">
+              <label
+                htmlFor="departmentName"
+                className="mb-1.5 block text-sm font-medium"
+              >
                 Department Name
               </label>
-              <input
-                required
-                name="departmentName"
+              <SelectField
+                id="departmentName"
+                icon={Building2}
                 value={form.departmentName}
+                placeholder="Select department"
+                options={DEPARTMENTS}
+                required
                 onChange={handleChange}
-                placeholder="e.g. CSE"
-                className={inputClass}
               />
             </div>
 
@@ -188,21 +198,21 @@ export default function CreateQuestionPaperModal({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium">
+              <label
+                htmlFor="examType"
+                className="mb-1.5 block text-sm font-medium"
+              >
                 Exam Type
               </label>
-              <select
-                name="examType"
+              <SelectField
+                id="examType"
+                icon={ClipboardList}
                 value={form.examType}
+                placeholder="Select exam type"
+                options={EXAM_TYPES}
+                required
                 onChange={handleChange}
-                className={inputClass}
-              >
-                <option value="Quiz">Quiz</option>
-                <option value="Midterm">Midterm</option>
-                <option value="Final">Final</option>
-                <option value="Assignment">Assignment</option>
-                <option value="Other">Other</option>
-              </select>
+              />
             </div>
 
             <div>

@@ -19,7 +19,7 @@ type SelectFieldProps = {
   id: string;
   value: string;
   placeholder: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
   options: Option[];
   required?: boolean;
   onChange: (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
@@ -133,10 +133,12 @@ export default function SelectField({
 
   return (
     <div ref={rootRef} className="relative">
-      <Icon
-        size={18}
-        className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-muted-foreground"
-      />
+      {Icon && (
+        <Icon
+          size={18}
+          className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-muted-foreground"
+        />
+      )}
 
       <button
         ref={buttonRef}
@@ -151,7 +153,9 @@ export default function SelectField({
         }
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={handleKeyDown}
-        className={`flex w-full items-center rounded-xl border bg-surface py-3.5 pl-11 pr-11 text-left text-sm outline-none transition hover:border-strong focus:border-primary focus:ring-4 focus:ring-primary/10 ${
+        className={`flex w-full items-center rounded-xl border bg-surface py-3.5 pr-11 ${
+          Icon ? "pl-11" : "pl-4"
+        } text-left text-sm outline-none transition hover:border-strong focus:border-primary focus:ring-4 focus:ring-primary/10 ${
           open ? "border-primary ring-4 ring-primary/10" : "border-default"
         } ${selected ? "text-foreground" : "text-muted-foreground/80"}`}
       >
@@ -185,7 +189,7 @@ export default function SelectField({
           id={listId}
           role="listbox"
           aria-labelledby={id}
-          className="absolute left-0 right-0 top-full z-50 mt-2 max-h-64 overflow-y-auto rounded-xl border border-default bg-surface p-1.5 shadow-lg"
+          className={`absolute left-0 right-0 top-full z-50 mt-2 max-h-64 overflow-y-auto rounded-xl border border-default bg-surface p-1.5 shadow-lg`}
         >
           {options.map((option, index) => {
             const isSelected = option.value === value;
