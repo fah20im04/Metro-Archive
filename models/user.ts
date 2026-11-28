@@ -1,4 +1,3 @@
-
 import mongoose, { Schema, Types, Model } from "mongoose";
 
 export type UserRole = "student" | "faculty" | "admin";
@@ -15,6 +14,16 @@ export interface IUser {
   departmentName: string | null;
   batch: string | null;
   accountStatus: AccountStatus;
+
+  // Password reset fields
+  passwordResetCodeHash: string | null;
+  passwordResetExpires: Date | null;
+  passwordResetAttempts: number;
+  passwordResetVerifiedTokenHash: string | null;
+  passwordResetSentAt: Date | null;
+  passwordResetVerifiedExpires: Date | null;
+
+
   createdAt: Date;
   updatedAt: Date;
 }
@@ -51,6 +60,7 @@ const UserSchema = new Schema<IUser>(
       required: true,
       select: false,
     },
+    
 
     role: {
       type: String,
@@ -77,6 +87,41 @@ const UserSchema = new Schema<IUser>(
       enum: ["pending", "active", "suspended"],
       default: "active",
       required: true,
+    },
+    passwordResetSentAt: {
+  type: Date,
+  default: null,
+  select: false,
+},
+
+    passwordResetVerifiedExpires: {
+      type: Date,
+      default: null,
+      select: false,
+    },
+
+    // Password reset verification code
+    passwordResetCodeHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+    passwordResetVerifiedTokenHash: {
+      type: String,
+      default: null,
+      select: false,
+    },
+
+    passwordResetExpires: {
+      type: Date,
+      default: null,
+      select: false,
+    },
+
+    passwordResetAttempts: {
+      type: Number,
+      default: 0,
+      select: false,
     },
   },
   {

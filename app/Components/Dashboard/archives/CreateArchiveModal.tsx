@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, X } from "lucide-react";
+import { Building2, Loader2, X } from "lucide-react";
+
+import SelectField from "@/app/Components/Form/SelectField";
+import { DEPARTMENTS } from "@/app/data/auth";
 
 export interface CreateNoteData {
   courseName: string;
@@ -211,17 +214,17 @@ export default function CreateArchiveModal({
                 htmlFor="department-code"
                 className="mb-1.5 block text-sm font-medium text-foreground"
               >
-                Department Code
+                Department
               </label>
 
-              <input
+              <SelectField
                 id="department-code"
-                type="text"
+                icon={Building2}
                 value={departmentCode}
+                placeholder="Select department"
+                options={DEPARTMENTS}
+                required
                 onChange={(e) => setDepartmentCode(e.target.value)}
-                placeholder="e.g. CSE"
-                className={fieldClass}
-                maxLength={20}
               />
             </div>
           </div>

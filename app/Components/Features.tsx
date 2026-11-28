@@ -52,7 +52,7 @@ const features = [
     description:
       "Access handwritten notes, slide summaries, and peer-contributed guides across subjects.",
     label: "Find resources",
-    href: "/resources",
+    href: "/archives",
     span: "md:col-span-7",
     accentClass: "text-primary bg-primary-light/70",
   },
