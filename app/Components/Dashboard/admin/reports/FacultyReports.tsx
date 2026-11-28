@@ -14,12 +14,21 @@ import {
     XAxis,
     YAxis,
 } from "recharts";
-import { Clock, RefreshCw, ThumbsUp, Users } from "lucide-react";
+import {
+    Briefcase,
+    Building2,
+    Clock,
+    RefreshCw,
+    ThumbsUp,
+    Users,
+} from "lucide-react";
 
+import SelectField from "@/app/Components/Form/SelectField";
 import {
     ChartCard,
     EmptyChart,
     axisTick,
+    resetButtonClass,
     tooltipStyle,
 } from "./shared";
 
@@ -82,6 +91,23 @@ export default function FacultyReports({ data, filters }: FacultyReportsProps) {
 
     const { byDepartment, byDesignation, topUpvoted, reviewsByStatus } = data;
 
+    // Dropdown options from the data, with an "All" choice first
+    const departmentOptions = [
+        { value: "", label: "All departments" },
+        ...data.filterOptions.departments.map((department) => ({
+            value: department,
+            label: department,
+        })),
+    ];
+
+    const designationOptions = [
+        { value: "", label: "All designations" },
+        ...data.filterOptions.designations.map((designation) => ({
+            value: designation,
+            label: designation,
+        })),
+    ];
+
     const totalReviews = reviewsByStatus.reduce(
         (sum, item) => sum + item.count,
         0,
@@ -112,49 +138,45 @@ export default function FacultyReports({ data, filters }: FacultyReportsProps) {
         <div className="space-y-6">
             {/* Filters */}
             <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5 sm:flex-row sm:items-center sm:justify-end">
-                <select
-                    value={filters.department}
-                    onChange={(e) =>
-                        updateFilters({
-                            department: e.target.value,
-                            designation: filters.designation,
-                        })
-                    }
-                    aria-label="Filter by department"
-                    className="h-11 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
-                >
-                    <option value="">All departments</option>
-                    {data.filterOptions.departments.map((department) => (
-                        <option key={department} value={department}>
-                            {department}
-                        </option>
-                    ))}
-                </select>
+                <div className="sm:w-56">
+                    <SelectField
+                        id="faculty-report-department"
+                        ariaLabel="Filter by department"
+                        icon={Building2}
+                        value={filters.department}
+                        placeholder="All departments"
+                        options={departmentOptions}
+                        onChange={(e) =>
+                            updateFilters({
+                                department: e.target.value,
+                                designation: filters.designation,
+                            })
+                        }
+                    />
+                </div>
 
-                <select
-                    value={filters.designation}
-                    onChange={(e) =>
-                        updateFilters({
-                            department: filters.department,
-                            designation: e.target.value,
-                        })
-                    }
-                    aria-label="Filter by designation"
-                    className="h-11 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
-                >
-                    <option value="">All designations</option>
-                    {data.filterOptions.designations.map((designation) => (
-                        <option key={designation} value={designation}>
-                            {designation}
-                        </option>
-                    ))}
-                </select>
+                <div className="sm:w-64">
+                    <SelectField
+                        id="faculty-report-designation"
+                        ariaLabel="Filter by designation"
+                        icon={Briefcase}
+                        value={filters.designation}
+                        placeholder="All designations"
+                        options={designationOptions}
+                        onChange={(e) =>
+                            updateFilters({
+                                department: filters.department,
+                                designation: e.target.value,
+                            })
+                        }
+                    />
+                </div>
 
                 <button
                     type="button"
                     onClick={() => updateFilters({ department: "", designation: "" })}
                     disabled={!hasFilters}
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border px-4 text-sm font-medium text-muted transition hover:bg-background disabled:cursor-not-allowed disabled:opacity-40"
+                    className={resetButtonClass}
                 >
                     <RefreshCw size={15} />
                     Reset

@@ -88,14 +88,16 @@ export default function DashboardSidebar({
   const links = role === "admin" ? adminLinks : studentLinks;
 
   const isActive = (href: string) => {
-    if (href === "/dashboard") {
-      return (
-        pathname === "/dashboard" ||
-        pathname === "/dashboard/student" ||
-        pathname === "/dashboard/admin"
-      );
+    // Dashboard should only be active on its exact route
+    if (
+      href === "/dashboard" ||
+      href === "/dashboard/student" ||
+      href === "/dashboard/admin"
+    ) {
+      return pathname === href;
     }
 
+    // Other links can be active on nested routes
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 

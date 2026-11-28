@@ -7,7 +7,7 @@ import {
   ShieldCheck,
   ChevronLeft,
   ChevronRight,
-  Filter,
+  Building2,
   RefreshCw,
   Mail,
   CalendarDays,
@@ -25,6 +25,33 @@ import {
   updateAdminUserStatusAction,
 } from "@/actions/admin";
 import { toast } from "sonner";
+import SelectField from "@/app/Components/Form/SelectField";
+import { DEPARTMENTS } from "@/app/data/auth";
+
+// Filter dropdown options
+const ROLE_OPTIONS = [
+  { value: "all", label: "All roles" },
+  { value: "student", label: "Students" },
+  { value: "admin", label: "Admins" },
+];
+
+const STATUS_OPTIONS = [
+  { value: "all", label: "All statuses" },
+  { value: "active", label: "Active" },
+  { value: "pending", label: "Pending" },
+  { value: "suspended", label: "Suspended" },
+];
+
+// Same department codes students pick when they register.
+// An empty value means "no department filter".
+const DEPARTMENT_OPTIONS = [
+  { value: "", label: "All departments" },
+  ...DEPARTMENTS,
+];
+
+// Matches SelectField so the filter row lines up
+const filterInputClass =
+  "w-full rounded-xl border border-default bg-surface py-3.5 pl-11 pr-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/80 hover:border-strong focus:border-primary focus:ring-4 focus:ring-primary/10";
 
 // --------------------------------------------------
 // Types
@@ -481,12 +508,12 @@ export default function UserManagement({
           </div>
 
           {/* Search and Filters */}
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {/* Search */}
             <div className="relative sm:col-span-2">
               <Search
-                size={17}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+                size={18}
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
               />
 
               <input
@@ -500,13 +527,19 @@ export default function UserManagement({
                   }));
                 }}
                 placeholder="Search name, ID or email..."
-                className="h-11 w-full rounded-xl border border-border bg-background pl-10 pr-4 text-sm text-foreground outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/10"
+                aria-label="Search users"
+                className={filterInputClass}
               />
             </div>
 
             {/* Role Filter */}
-            <select
+            <SelectField
+              id="user-role-filter"
+              ariaLabel="Filter by role"
+              icon={ShieldCheck}
               value={role}
+              placeholder="All roles"
+              options={ROLE_OPTIONS}
               onChange={(e) => {
                 setRole(e.target.value as RoleFilter);
                 setPagination((prev) => ({
@@ -514,16 +547,16 @@ export default function UserManagement({
                   currentPage: 1,
                 }));
               }}
-              className="h-11 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
-            >
-              <option value="all">All roles</option>
-              <option value="student">Students</option>
-              <option value="admin">Admins</option>
-            </select>
+            />
 
             {/* Status Filter */}
-            <select
+            <SelectField
+              id="user-status-filter"
+              ariaLabel="Filter by status"
+              icon={CheckCircle2}
               value={status}
+              placeholder="All statuses"
+              options={STATUS_OPTIONS}
               onChange={(e) => {
                 setStatus(e.target.value as StatusFilter);
                 setPagination((prev) => ({
@@ -531,24 +564,17 @@ export default function UserManagement({
                   currentPage: 1,
                 }));
               }}
-              className="h-11 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
-            >
-              <option value="all">All statuses</option>
-              <option value="active">Active</option>
-              <option value="pending">Pending</option>
-              <option value="suspended">Suspended</option>
-            </select>
+            />
 
             {/* Department Filter */}
-            <div className="relative sm:col-span-2 lg:col-span-4">
-              <Filter
-                size={16}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
-              />
-
-              <input
-                type="text"
+            <div className="sm:col-span-2 lg:col-span-1">
+              <SelectField
+                id="user-department-filter"
+                ariaLabel="Filter by department"
+                icon={Building2}
                 value={department}
+                placeholder="All departments"
+                options={DEPARTMENT_OPTIONS}
                 onChange={(e) => {
                   setDepartment(e.target.value);
                   setPagination((prev) => ({
@@ -556,8 +582,6 @@ export default function UserManagement({
                     currentPage: 1,
                   }));
                 }}
-                placeholder="Filter by department (e.g. CSE, EEE, BBA)"
-                className="h-11 w-full rounded-xl border border-border bg-background pl-10 pr-4 text-sm text-foreground outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/10"
               />
             </div>
           </div>

@@ -129,8 +129,8 @@ export default async function AdminDashboardPage() {
           </div>
 
           <Link
-            href="/dashboard/admin/review"
-            className="inline-flex w-fit items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition hover:opacity-90"
+            href="/dashboard/admin/reviews"
+            className="inline-flex w-fit items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white! transition hover:opacity-90"
           >
             Manage Reviews
             <ArrowRight className="h-4 w-4" />

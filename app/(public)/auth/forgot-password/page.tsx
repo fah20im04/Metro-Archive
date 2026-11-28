@@ -1,7 +1,12 @@
-import React from "react";
+import ForgotPasswordContent from "@/app/Components/auth/ForgetPasswordContent";
+import React, { Suspense } from "react";
 
-const page = () => {
-  return <div>this is forget</div>;
-};
-
-export default page;
+export default function ForgotPasswordPage() {
+  return (
+    <div>
+      <Suspense>
+        <ForgotPasswordContent />
+      </Suspense>
+    </div>
+  );
+}

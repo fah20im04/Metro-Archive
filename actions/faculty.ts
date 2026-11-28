@@ -19,6 +19,7 @@ import {
 } from "@/lib/validations/faculty";
 import { getCurrentUserAction } from "./auth";
 import FacultyVote from "@/models/FacultyVote";
+import { DEPARTMENTS } from "@/app/data/department";
 
 // Check whether the current user is an active admin
 export async function requireAdmin() {
@@ -305,6 +306,73 @@ export async function getFacultyVoteStatusAction(facultyId: string) {
 
 
 
+// Designations offered in the admin "Add faculty" form, alongside any
+// designations already stored on faculty profiles.
+const DEFAULT_DESIGNATIONS = [
+  "Professor",
+  "Associate Professor",
+  "Assistant Professor",
+  "Senior Lecturer",
+  "Lecturer",
+  "Adjunct Faculty",
+];
+
+// Next unused faculty ID: starts at (number of faculties + 1) and moves up
+// until it finds one no profile uses yet.
+async function getNextFacultySourceId() {
+  let candidate = (await Faculty.countDocuments({})) + 1;
+
+  while (await Faculty.exists({ sourceId: candidate })) {
+    candidate += 1;
+  }
+
+  return candidate;
+}
+
+// Data the admin "Add faculty" form needs before it opens
+export async function getFacultyFormOptionsAction() {
+  try {
+    const admin = await requireAdmin();
+
+    if (!admin) {
+      return {
+        success: false as const,
+        message: "Unauthorized. Admin access is required.",
+      };
+    }
+
+    const [nextSourceId, storedDesignations] = await Promise.all([
+      getNextFacultySourceId(),
+      Faculty.distinct("designation"),
+    ]);
+
+    const designations = Array.from(
+      new Set(
+        [...DEFAULT_DESIGNATIONS, ...(storedDesignations as string[])]
+          .map((designation) => designation?.trim())
+          .filter(Boolean),
+      ),
+    );
+
+    return {
+      success: true as const,
+      nextSourceId,
+      designations,
+      departments: DEPARTMENTS.map((department) => ({
+        id: department._id,
+        name: department.name,
+      })),
+    };
+  } catch (error) {
+    console.error("Get faculty form options error:", error);
+
+    return {
+      success: false as const,
+      message: "Failed to load the faculty form.",
+    };
+  }
+}
+
 // CREATE FACULTY
 export async function createFacultyAction(data: unknown) {
   try {
@@ -327,6 +395,26 @@ export async function createFacultyAction(data: unknown) {
       };
     }
 
+    // Store department names next to the IDs, as imported profiles do.
+    const departmentNames = validation.data.departmentIds
+      .map(
+        (departmentId) =>
+          DEPARTMENTS.find((department) => department._id === departmentId)
+            ?.name,
+      )
+      .filter((name): name is string => Boolean(name));
+
+    if (
+      departmentNames.length === 0 ||
+      departmentNames.length !== validation.data.departmentIds.length
+    ) {
+      return {
+        success: false,
+        message: "Please select valid departments.",
+        errors: { departmentIds: ["Select at least one valid department."] },
+      };
+    }
+
     const existingFaculty = await Faculty.findOne({
       sourceId: validation.data.sourceId,
     });
@@ -334,13 +422,18 @@ export async function createFacultyAction(data: unknown) {
     if (existingFaculty) {
       return {
         success: false,
-        message: "A faculty profile with this university ID already exists.",
+        message:
+          "This faculty ID was just taken. Reopen the form to get a new one.",
       };
     }
 
-    const faculty = await Faculty.create(validation.data);
+    const faculty = await Faculty.create({
+      ...validation.data,
+      departmentNames,
+    });
 
     revalidatePath("/faculty");
+    revalidatePath("/dashboard/admin/faculty");
 
     return {
       success: true,
