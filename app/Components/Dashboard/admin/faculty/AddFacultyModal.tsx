@@ -1,41 +1,97 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Plus, X } from "lucide-react";
+import {
+    BadgeCheck,
+    Briefcase,
+    Building2,
+    Loader2,
+    Plus,
+    X,
+} from "lucide-react";
+
+import {
+    createFacultyAction,
+    getFacultyFormOptionsAction,
+} from "@/actions/faculty";
+import SelectField from "@/app/Components/Form/SelectField";
 
 interface FacultyForm {
-    sourceId: string;
     name: string;
     designation: string;
     profileImage: string;
     profileStatus: "active" | "inactive";
 }
 
+interface FormOptions {
+    nextSourceId: number;
+    designations: string[];
+    departments: { id: number; name: string }[];
+}
+
 const emptyForm: FacultyForm = {
-    sourceId: "",
     name: "",
     designation: "",
     profileImage: "",
     profileStatus: "active",
 };
 
+const STATUS_OPTIONS = [
+    { value: "active", label: "Active" },
+    { value: "inactive", label: "Inactive" },
+];
+
 const inputClass =
     "h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/10";
 
+const labelClass = "mb-1.5 block text-sm font-medium text-foreground";
+
 export default function AddFacultyModal() {
+    const router = useRouter();
+
     const [open, setOpen] = useState(false);
     const [form, setForm] = useState<FacultyForm>(emptyForm);
-    const [departments, setDepartments] = useState<string[]>([]);
-    const [departmentInput, setDepartmentInput] = useState("");
+    const [departmentIds, setDepartmentIds] = useState<number[]>([]);
     const [errors, setErrors] = useState<Record<string, string>>({});
 
+    const [options, setOptions] = useState<FormOptions | null>(null);
+    const [loadingOptions, setLoadingOptions] = useState(false);
+    const [loadError, setLoadError] = useState("");
+
+    const [isSaving, startSaving] = useTransition();
+
+    // Open the modal and fetch the next faculty ID and dropdown options.
+    async function openModal() {
+        setOpen(true);
+        setLoadingOptions(true);
+        setLoadError("");
+
+        const result = await getFacultyFormOptionsAction();
+
+        if (result.success) {
+            setOptions({
+                nextSourceId: result.nextSourceId,
+                designations: result.designations,
+                departments: result.departments,
+            });
+        } else {
+            setLoadError(result.message);
+        }
+
+        setLoadingOptions(false);
+    }
+
     function closeModal() {
+        if (isSaving) return;
+
         setOpen(false);
         setForm(emptyForm);
-        setDepartments([]);
-        setDepartmentInput("");
+        setDepartmentIds([]);
         setErrors({});
+        setOptions(null);
+        setLoadError("");
     }
 
     // Close on Escape and lock page scroll while open
@@ -53,7 +109,7 @@ export default function AddFacultyModal() {
             document.removeEventListener("keydown", handleKeyDown);
             document.body.style.overflow = "";
         };
-    }, [open]);
+    });
 
     function updateField<K extends keyof FacultyForm>(
         key: K,
@@ -63,42 +119,32 @@ export default function AddFacultyModal() {
         setErrors((prev) => ({ ...prev, [key]: "" }));
     }
 
-    function addDepartment() {
-        const value = departmentInput.trim().toUpperCase();
+    function addDepartment(value: string) {
+        const id = Number(value);
 
-        if (!value) return;
+        if (!id || departmentIds.includes(id)) return;
 
-        if (!departments.includes(value)) {
-            setDepartments((prev) => [...prev, value]);
-        }
-
-        setDepartmentInput("");
+        setDepartmentIds((prev) => [...prev, id]);
         setErrors((prev) => ({ ...prev, departments: "" }));
     }
 
-    function removeDepartment(department: string) {
-        setDepartments((prev) => prev.filter((item) => item !== department));
+    function removeDepartment(id: number) {
+        setDepartmentIds((prev) => prev.filter((item) => item !== id));
     }
 
     function validate() {
         const next: Record<string, string> = {};
 
-        const sourceId = Number(form.sourceId);
-
-        if (!form.sourceId.trim() || !Number.isInteger(sourceId) || sourceId <= 0) {
-            next.sourceId = "Enter a valid faculty ID (positive whole number).";
-        }
-
         if (form.name.trim().length < 2) {
             next.name = "Name must be at least 2 characters.";
         }
 
-        if (form.designation.trim().length < 2) {
-            next.designation = "Designation is required.";
+        if (!form.designation) {
+            next.designation = "Select a designation.";
         }
 
-        if (departments.length === 0 && !departmentInput.trim()) {
-            next.departments = "Add at least one department.";
+        if (departmentIds.length === 0) {
+            next.departments = "Select at least one department.";
         }
 
         if (form.profileImage.trim()) {
@@ -117,22 +163,69 @@ export default function AddFacultyModal() {
     function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        // Pick up a department typed but not yet added
-        if (departmentInput.trim()) addDepartment();
+        if (!options || !validate()) return;
 
-        if (!validate()) return;
+        startSaving(async () => {
+            const result = await createFacultyAction({
+                sourceId: options.nextSourceId,
+                name: form.name.trim(),
+                designation: form.designation,
+                departmentIds,
+                profileImage: form.profileImage.trim(),
+                profileStatus: form.profileStatus,
+            });
 
-        // Placeholder: the server action will be wired here later.
-        toast.success("Add faculty clicked (not saved yet).");
+            if (!result.success) {
+                // Map server field errors back onto the form fields.
+                const fieldErrors = (result.errors ?? {}) as Record<
+                    string,
+                    string[] | undefined
+                >;
 
-        closeModal();
+                setErrors({
+                    name: fieldErrors.name?.[0] ?? "",
+                    designation: fieldErrors.designation?.[0] ?? "",
+                    departments: fieldErrors.departmentIds?.[0] ?? "",
+                    profileImage: fieldErrors.profileImage?.[0] ?? "",
+                });
+
+                toast.error(result.message);
+                return;
+            }
+
+            toast.success(result.message);
+            setOpen(false);
+            setForm(emptyForm);
+            setDepartmentIds([]);
+            setErrors({});
+            setOptions(null);
+            router.refresh();
+        });
     }
+
+    const departmentName = (id: number) =>
+        options?.departments.find((department) => department.id === id)
+            ?.name ?? String(id);
+
+    const departmentOptions =
+        options?.departments
+            .filter((department) => !departmentIds.includes(department.id))
+            .map((department) => ({
+                value: String(department.id),
+                label: department.name,
+            })) ?? [];
+
+    const designationOptions =
+        options?.designations.map((designation) => ({
+            value: designation,
+            label: designation,
+        })) ?? [];
 
     return (
         <>
             <button
                 type="button"
-                onClick={() => setOpen(true)}
+                onClick={openModal}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover"
             >
                 <Plus size={17} />
@@ -170,6 +263,7 @@ export default function AddFacultyModal() {
                             <button
                                 type="button"
                                 onClick={closeModal}
+                                disabled={isSaving}
                                 aria-label="Close"
                                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border text-muted transition hover:bg-background"
                             >
@@ -177,224 +271,247 @@ export default function AddFacultyModal() {
                             </button>
                         </div>
 
-                        {/* Form */}
-                        <form
-                            onSubmit={handleSubmit}
-                            noValidate
-                            className="flex min-h-0 flex-1 flex-col"
-                        >
-                            <div className="space-y-4 overflow-y-auto p-5 sm:p-6">
-                                {/* Faculty ID */}
-                                <div>
-                                    <label
-                                        htmlFor="faculty-source-id"
-                                        className="mb-1.5 block text-sm font-medium text-foreground"
-                                    >
-                                        Faculty ID
-                                    </label>
+                        {loadingOptions ? (
+                            <div className="flex items-center justify-center gap-2 p-10 text-sm text-muted">
+                                <Loader2 size={18} className="animate-spin" />
+                                Loading form...
+                            </div>
+                        ) : loadError || !options ? (
+                            <div className="p-6">
+                                <p className="rounded-xl border border-red-500/20 bg-red-500/10 p-4 text-sm text-red-500">
+                                    {loadError || "Could not load the form."}
+                                </p>
+                            </div>
+                        ) : (
+                            <form
+                                onSubmit={handleSubmit}
+                                noValidate
+                                className="flex min-h-0 flex-1 flex-col"
+                            >
+                                <div className="space-y-4 overflow-y-auto p-5 sm:p-6">
+                                    {/* Faculty ID (generated) */}
+                                    <div>
+                                        <label
+                                            htmlFor="faculty-source-id"
+                                            className={labelClass}
+                                        >
+                                            Faculty ID
+                                        </label>
 
-                                    <input
-                                        id="faculty-source-id"
-                                        type="number"
-                                        inputMode="numeric"
-                                        value={form.sourceId}
-                                        onChange={(e) => updateField("sourceId", e.target.value)}
-                                        placeholder="e.g. 1024"
-                                        className={inputClass}
-                                    />
-
-                                    <p className="mt-1 text-xs text-muted">
-                                        The unique ID from the university system.
-                                    </p>
-
-                                    {errors.sourceId && (
-                                        <p className="mt-1 text-xs text-red-500">
-                                            {errors.sourceId}
-                                        </p>
-                                    )}
-                                </div>
-
-                                {/* Name */}
-                                <div>
-                                    <label
-                                        htmlFor="faculty-name"
-                                        className="mb-1.5 block text-sm font-medium text-foreground"
-                                    >
-                                        Full name
-                                    </label>
-
-                                    <input
-                                        id="faculty-name"
-                                        type="text"
-                                        value={form.name}
-                                        onChange={(e) => updateField("name", e.target.value)}
-                                        placeholder="e.g. Dr. Jane Doe"
-                                        className={inputClass}
-                                    />
-
-                                    {errors.name && (
-                                        <p className="mt-1 text-xs text-red-500">{errors.name}</p>
-                                    )}
-                                </div>
-
-                                {/* Designation */}
-                                <div>
-                                    <label
-                                        htmlFor="faculty-designation"
-                                        className="mb-1.5 block text-sm font-medium text-foreground"
-                                    >
-                                        Designation
-                                    </label>
-
-                                    <input
-                                        id="faculty-designation"
-                                        type="text"
-                                        value={form.designation}
-                                        onChange={(e) => updateField("designation", e.target.value)}
-                                        placeholder="e.g. Assistant Professor"
-                                        className={inputClass}
-                                    />
-
-                                    {errors.designation && (
-                                        <p className="mt-1 text-xs text-red-500">
-                                            {errors.designation}
-                                        </p>
-                                    )}
-                                </div>
-
-                                {/* Departments */}
-                                <div>
-                                    <label
-                                        htmlFor="faculty-department"
-                                        className="mb-1.5 block text-sm font-medium text-foreground"
-                                    >
-                                        Departments
-                                    </label>
-
-                                    <div className="flex gap-2">
                                         <input
-                                            id="faculty-department"
+                                            id="faculty-source-id"
                                             type="text"
-                                            value={departmentInput}
-                                            onChange={(e) => setDepartmentInput(e.target.value)}
-                                            onKeyDown={(e) => {
-                                                if (e.key === "Enter" || e.key === ",") {
-                                                    e.preventDefault();
-                                                    addDepartment();
-                                                }
-                                            }}
-                                            placeholder="e.g. CSE, then press Enter"
+                                            value={options.nextSourceId}
+                                            readOnly
+                                            className={`${inputClass} cursor-not-allowed font-mono text-muted`}
+                                        />
+
+                                        <p className="mt-1 text-xs text-muted">
+                                            Generated automatically.
+                                        </p>
+                                    </div>
+
+                                    {/* Name */}
+                                    <div>
+                                        <label
+                                            htmlFor="faculty-name"
+                                            className={labelClass}
+                                        >
+                                            Full name
+                                        </label>
+
+                                        <input
+                                            id="faculty-name"
+                                            type="text"
+                                            value={form.name}
+                                            onChange={(e) =>
+                                                updateField("name", e.target.value)
+                                            }
+                                            placeholder="e.g. Dr. Jane Doe"
+                                            maxLength={100}
                                             className={inputClass}
                                         />
 
-                                        <button
-                                            type="button"
-                                            onClick={addDepartment}
-                                            className="h-11 shrink-0 rounded-xl border border-border px-4 text-sm font-medium text-foreground transition hover:bg-background"
-                                        >
-                                            Add
-                                        </button>
+                                        {errors.name && (
+                                            <p className="mt-1 text-xs text-red-500">
+                                                {errors.name}
+                                            </p>
+                                        )}
                                     </div>
 
-                                    {departments.length > 0 && (
-                                        <div className="mt-2 flex flex-wrap gap-2">
-                                            {departments.map((department) => (
-                                                <span
-                                                    key={department}
-                                                    className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary"
-                                                >
-                                                    {department}
+                                    {/* Designation */}
+                                    <div>
+                                        <label
+                                            htmlFor="faculty-designation"
+                                            className={labelClass}
+                                        >
+                                            Designation
+                                        </label>
 
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => removeDepartment(department)}
-                                                        aria-label={`Remove ${department}`}
-                                                        className="transition hover:text-red-500"
+                                        <SelectField
+                                            id="faculty-designation"
+                                            icon={Briefcase}
+                                            value={form.designation}
+                                            placeholder="Select designation"
+                                            options={designationOptions}
+                                            onChange={(e) =>
+                                                updateField(
+                                                    "designation",
+                                                    e.target.value,
+                                                )
+                                            }
+                                        />
+
+                                        {errors.designation && (
+                                            <p className="mt-1 text-xs text-red-500">
+                                                {errors.designation}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    {/* Departments (one or more) */}
+                                    <div>
+                                        <label
+                                            htmlFor="faculty-department"
+                                            className={labelClass}
+                                        >
+                                            Departments
+                                        </label>
+
+                                        {departmentOptions.length > 0 && (
+                                            <SelectField
+                                                id="faculty-department"
+                                                icon={Building2}
+                                                value=""
+                                                placeholder={
+                                                    departmentIds.length
+                                                        ? "Add another department"
+                                                        : "Select department"
+                                                }
+                                                options={departmentOptions}
+                                                onChange={(e) =>
+                                                    addDepartment(e.target.value)
+                                                }
+                                            />
+                                        )}
+
+                                        {departmentIds.length > 0 && (
+                                            <div className="mt-2 flex flex-wrap gap-2">
+                                                {departmentIds.map((id) => (
+                                                    <span
+                                                        key={id}
+                                                        className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary"
                                                     >
-                                                        <X size={12} />
-                                                    </button>
-                                                </span>
-                                            ))}
-                                        </div>
-                                    )}
+                                                        {departmentName(id)}
 
-                                    {errors.departments && (
-                                        <p className="mt-1 text-xs text-red-500">
-                                            {errors.departments}
-                                        </p>
-                                    )}
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                removeDepartment(id)
+                                                            }
+                                                            aria-label={`Remove ${departmentName(id)}`}
+                                                            className="transition hover:text-red-500"
+                                                        >
+                                                            <X size={12} />
+                                                        </button>
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        )}
+
+                                        {errors.departments && (
+                                            <p className="mt-1 text-xs text-red-500">
+                                                {errors.departments}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    {/* Profile image */}
+                                    <div>
+                                        <label
+                                            htmlFor="faculty-image"
+                                            className={labelClass}
+                                        >
+                                            Profile image URL{" "}
+                                            <span className="font-normal text-muted">
+                                                (optional)
+                                            </span>
+                                        </label>
+
+                                        <input
+                                            id="faculty-image"
+                                            type="url"
+                                            value={form.profileImage}
+                                            onChange={(e) =>
+                                                updateField(
+                                                    "profileImage",
+                                                    e.target.value,
+                                                )
+                                            }
+                                            placeholder="https://..."
+                                            className={inputClass}
+                                        />
+
+                                        {errors.profileImage && (
+                                            <p className="mt-1 text-xs text-red-500">
+                                                {errors.profileImage}
+                                            </p>
+                                        )}
+                                    </div>
+
+                                    {/* Status */}
+                                    <div>
+                                        <label
+                                            htmlFor="faculty-status"
+                                            className={labelClass}
+                                        >
+                                            Profile status
+                                        </label>
+
+                                        <SelectField
+                                            id="faculty-status"
+                                            icon={BadgeCheck}
+                                            value={form.profileStatus}
+                                            placeholder="Select status"
+                                            options={STATUS_OPTIONS}
+                                            onChange={(e) =>
+                                                updateField(
+                                                    "profileStatus",
+                                                    e.target
+                                                        .value as FacultyForm["profileStatus"],
+                                                )
+                                            }
+                                        />
+                                    </div>
                                 </div>
 
-                                {/* Profile image */}
-                                <div>
-                                    <label
-                                        htmlFor="faculty-image"
-                                        className="mb-1.5 block text-sm font-medium text-foreground"
+                                {/* Footer */}
+                                <div className="flex items-center justify-end gap-3 border-t border-border p-5 sm:px-6">
+                                    <button
+                                        type="button"
+                                        onClick={closeModal}
+                                        disabled={isSaving}
+                                        className="rounded-xl border border-border px-4 py-2.5 text-sm font-medium text-muted transition hover:bg-background"
                                     >
-                                        Profile image URL{" "}
-                                        <span className="font-normal text-muted">(optional)</span>
-                                    </label>
+                                        Cancel
+                                    </button>
 
-                                    <input
-                                        id="faculty-image"
-                                        type="url"
-                                        value={form.profileImage}
-                                        onChange={(e) => updateField("profileImage", e.target.value)}
-                                        placeholder="https://..."
-                                        className={inputClass}
-                                    />
-
-                                    {errors.profileImage && (
-                                        <p className="mt-1 text-xs text-red-500">
-                                            {errors.profileImage}
-                                        </p>
-                                    )}
+                                    <button
+                                        type="submit"
+                                        disabled={isSaving}
+                                        className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:opacity-60"
+                                    >
+                                        {isSaving && (
+                                            <Loader2
+                                                size={16}
+                                                className="animate-spin"
+                                            />
+                                        )}
+                                        {isSaving ? "Saving..." : "Add faculty"}
+                                    </button>
                                 </div>
-
-                                {/* Status */}
-                                <div>
-                                    <label
-                                        htmlFor="faculty-status"
-                                        className="mb-1.5 block text-sm font-medium text-foreground"
-                                    >
-                                        Profile status
-                                    </label>
-
-                                    <select
-                                        id="faculty-status"
-                                        value={form.profileStatus}
-                                        onChange={(e) =>
-                                            updateField(
-                                                "profileStatus",
-                                                e.target.value as FacultyForm["profileStatus"],
-                                            )
-                                        }
-                                        className={inputClass}
-                                    >
-                                        <option value="active">Active</option>
-                                        <option value="inactive">Inactive</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            {/* Footer */}
-                            <div className="flex items-center justify-end gap-3 border-t border-border p-5 sm:px-6">
-                                <button
-                                    type="button"
-                                    onClick={closeModal}
-                                    className="rounded-xl border border-border px-4 py-2.5 text-sm font-medium text-muted transition hover:bg-background"
-                                >
-                                    Cancel
-                                </button>
-
-                                <button
-                                    type="submit"
-                                    className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover"
-                                >
-                                    Add faculty
-                                </button>
-                            </div>
-                        </form>
+                            </form>
+                        )}
                     </div>
                 </div>
             )}

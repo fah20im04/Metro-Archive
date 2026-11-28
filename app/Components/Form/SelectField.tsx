@@ -113,7 +113,9 @@ export default function SelectField({
         if (options[activeIndex]) choose(options[activeIndex]);
         break;
       case "Escape":
+        // Close only the list, not a surrounding modal.
         event.preventDefault();
+        event.stopPropagation();
         setOpen(false);
         break;
       case "Tab":
