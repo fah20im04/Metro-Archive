@@ -4,7 +4,7 @@ import mongoose from "mongoose";
 const MONGODB_URI = process.env.MONGODB_URI;
 
 if (!MONGODB_URI) {
-  throw new Error("Please add MONGODB_URI to your .env.local file");
+  throw new Error("MONGODB_URI environment variable is required.");
 }
 
 // Store the connection globally to reuse it during development.
@@ -15,7 +15,7 @@ const globalForMongoose = globalThis as typeof globalThis & {
 async function connectDB() {
   if (!globalForMongoose.mongooseConnection) {
     globalForMongoose.mongooseConnection = mongoose
-      .connect(MONGODB_URI)
+      .connect(MONGODB_URI!)
       .catch((error) => {
         globalForMongoose.mongooseConnection = undefined;
         throw error;

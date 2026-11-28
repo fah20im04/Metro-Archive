@@ -3,6 +3,7 @@
 import connectDB from "@/lib/mongodb";
 import mongoose from "mongoose";
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { getCurrentUserAction } from "@/actions/auth";
 
 import User from "@/models/user";
@@ -212,6 +213,7 @@ export async function getAdminUsersAction(
       },
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Get admin users error:", error);
 
     return {

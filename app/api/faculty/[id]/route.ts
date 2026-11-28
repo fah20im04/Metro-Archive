@@ -1,8 +1,6 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import mongoose from "mongoose";
-
 import connectDB from "@/lib/mongodb";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
 import User from "@/models/user";

@@ -592,7 +592,7 @@ function EmptyState({ onClear }: { onClear: () => void }) {
       <h3 className="font-semibold text-foreground">No records found</h3>
 
       <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-        We couldn't find any records matching your search or filters.
+        We couldn&apos;t find any records matching your search or filters.
       </p>
 
       <button

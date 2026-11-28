@@ -3,6 +3,7 @@ import { ArrowUpRight, Heart, Trophy } from "lucide-react";
 
 import { getTopFacultiesAction } from "@/actions/faculty";
 import Image from "next/image";
+import { connection } from "next/server";
 
 interface TopFaculty {
   id: string;
@@ -38,7 +39,9 @@ function getInitials(name: string) {
     .join("");
 }
 
-const TopFaculties = async () => {
+export default async function TopFaculties() {
+  await connection();
+
   const result = await getTopFacultiesAction();
 
   const faculties: TopFaculty[] = result.success ? result.faculties : [];
@@ -99,6 +102,7 @@ const TopFaculties = async () => {
                           alt={faculty.name}
                           width={128}
                           height={128}
+                          unoptimized
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                         />
                       ) : (
@@ -174,6 +178,4 @@ const TopFaculties = async () => {
       </div>
     </section>
   );
-};
-
-export default TopFaculties;
+}

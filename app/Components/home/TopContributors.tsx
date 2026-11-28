@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FileText, Medal, Heart, Bookmark } from "lucide-react";
+import { connection } from "next/server";
 
 import { getTopContributorsAction } from "@/actions/contributor";
 
@@ -29,7 +30,9 @@ function getInitials(name: string) {
     .join("");
 }
 
-const TopContributors = async () => {
+export default async function TopContributors() {
+  await connection();
+
   const result = await getTopContributorsAction();
 
   const topThree: TopContributor[] = result.success ? result.contributors : [];
@@ -154,6 +157,4 @@ const TopContributors = async () => {
       </div>
     </section>
   );
-};
-
-export default TopContributors;
+}

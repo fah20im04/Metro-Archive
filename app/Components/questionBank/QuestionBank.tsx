@@ -101,10 +101,7 @@ const QuestionBank = ({ isLoggedIn }: QuestionBankProps) => {
 
   // Fetch bookmark status and counts for all question papers
   useEffect(() => {
-    if (questions.length === 0) {
-      setBookmarkStates({});
-      return;
-    }
+    if (questions.length === 0) return;
 
     let cancelled = false;
 

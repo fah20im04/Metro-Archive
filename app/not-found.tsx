@@ -19,7 +19,7 @@ export default function NotFound() {
         </h1>
 
         <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-muted">
-          Sorry, we couldn't find the page you're looking for. It may have been
+          Sorry, we couldn&apos;t find the page you&apos;re looking for. It may have been
           moved, deleted, or the link might be incorrect.
         </p>
 

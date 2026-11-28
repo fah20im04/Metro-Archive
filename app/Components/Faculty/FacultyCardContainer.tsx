@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
   GraduationCap,
@@ -224,9 +225,12 @@ export default function FacultyCardContainer({
               >
                 <div className="flex items-start gap-4">
                   {member.profileImage ? (
-                    <img
+                    <Image
                       src={member.profileImage}
                       alt={member.name}
+                      width={64}
+                      height={64}
+                      unoptimized
                       className="h-16 w-16 shrink-0 rounded-full border border-border object-cover"
                     />
                   ) : (

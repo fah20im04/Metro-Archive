@@ -1,5 +1,6 @@
 import NavbarClient, { type CurrentUser } from "./NavbarClient";
 import { getCurrentUserAction } from "@/actions/auth";
+import { unstable_rethrow } from "next/navigation";
 
 export default async function Navbar() {
   let currentUser: CurrentUser | null = null;
@@ -11,6 +12,7 @@ export default async function Navbar() {
       currentUser = result.user as CurrentUser;
     }
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Navbar authentication error:", error);
   }
 

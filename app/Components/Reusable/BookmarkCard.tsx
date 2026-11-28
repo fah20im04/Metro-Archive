@@ -6,7 +6,6 @@ import {
   FileQuestion,
   ExternalLink,
   CalendarDays,
-  X,
 } from "lucide-react";
 
 interface BookmarkCardProps {

@@ -36,7 +36,16 @@ MONGODB_URI=your_mongodb_connection_string
 SESSION_SECRET=at_least_32_random_characters
 ```
 
-Open http://localhost:3000. To check the DB connection, hit `/api/test-db`.
+Open http://localhost:3000. To check the DB connection, hit `/api/test`.
+
+## Deploy to Vercel
+
+Import the repository into Vercel with this directory as the project root and
+use the default Next.js framework settings with `npm run build`.
+Set `MONGODB_URI` and `SESSION_SECRET` in Vercel's environment variables for
+each environment you use (Production and Preview). `SESSION_SECRET` must be at
+least 32 characters. Ensure your MongoDB provider allows connections from
+Vercel. The app requires Node.js 20.9 or newer.
 
 ## Folder map
 
@@ -44,7 +53,7 @@ Open http://localhost:3000. To check the DB connection, hit `/api/test-db`.
 app/
   (public)/       public pages: home, faculty, archives, question bank, auth
   (dashboard)/    logged-in dashboard
-  api/            REST routes (auth, faculty, test-db)
+  api/            REST routes (auth, faculty, test)
   Components/     UI components
 actions/          server actions (auth, faculty, dashboard)
 lib/              db connection, session helpers, zod schemas

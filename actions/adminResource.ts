@@ -368,29 +368,31 @@ export async function updateAdminQuestionPaperAction(
 
     // Check for duplicates before updating.
     // Quiz papers include section in their uniqueness rule.
-    const duplicateQuery =
-      paperData.examType === "Quiz"
-        ? {
-            courseName: paperData.courseName,
-            batch: paperData.batch,
-            semester: paperData.semester,
-            section: paperData.section,
-            examType: "Quiz",
-          }
-        : {
-            courseName: paperData.courseName,
-            batch: paperData.batch,
-            semester: paperData.semester,
-            examType: paperData.examType,
-          };
+    const duplicateQuery = (
+  paperData.examType === "Quiz"
+    ? {
+        courseName: paperData.courseName,
+        batch: paperData.batch,
+        semester: paperData.semester,
+        section: paperData.section,
+        examType: "Quiz" as const,
+      }
+    : {
+        courseName: paperData.courseName,
+        batch: paperData.batch,
+        semester: paperData.semester,
+        examType: paperData.examType,
+      }
+);
 
-    const duplicate = await QuestionPaper.findOne({
-      ...duplicateQuery,
-      _id: { $ne: paperId },
-    }).collation({
-      locale: "en",
-      strength: 2,
-    });
+      const duplicate = await QuestionPaper.findOne({
+        ...duplicateQuery,
+        _id: { $ne: new mongoose.Types.ObjectId(paperId) },
+      }).collation({
+        locale: "en",
+        strength: 2,
+      });
+
 
     if (duplicate) {
       return {

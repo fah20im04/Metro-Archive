@@ -113,7 +113,7 @@ export default function Login() {
               </label>
 
               <Link
-                href="/Auth/forgot-password"
+                href="/auth/forgot-password"
                 className="text-xs font-medium text-primary transition hover:underline"
               >
                 Forgot password?

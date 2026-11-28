@@ -18,7 +18,6 @@ import {
   CalendarDays,
   ArrowRight,
   ShieldCheck,
-  Sparkles,
   Loader2,
 } from "lucide-react";
 

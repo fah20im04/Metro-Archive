@@ -3,6 +3,7 @@
 
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 
 import connectDB from "@/lib/mongodb";
@@ -69,6 +70,7 @@ export async function getFacultyById(id: string) {
 
     return JSON.parse(JSON.stringify(faculty));
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Get faculty by ID error:", error);
     return null;
   }
@@ -91,22 +93,34 @@ export async function getFacultyAction() {
 
     return {
       success: true,
-      faculty: JSON.parse(JSON.stringify(faculty)).map(
-        (member: any) => ({
-          ...member,
-          id: String(member._id),
-          _id: String(member._id),
-        })
-      ),
+      faculty: faculty.map((member) => {
+  const id = member._id.toString();
+
+  return {
+    ...member,
+    id,
+    _id: id,
+    createdAt: member.createdAt
+      ? new Date(member.createdAt).toISOString()
+      : null,
+    updatedAt: member.updatedAt
+      ? new Date(member.updatedAt).toISOString()
+      : null,
+  };
+}),
     };
   } catch (error) {
-    console.error("Get faculty error:", error);
+  unstable_rethrow(error);
 
-    return {
-      success: false,
-      faculty: [],
-    };
-  }
+  console.error("Get faculty error:", error);
+
+  return {
+    success: false,
+    faculty: [],
+    message:
+      error instanceof Error ? error.message : "Unknown error",
+  };
+}
 }
 
 
@@ -222,10 +236,15 @@ export async function voteFacultyAction(facultyId: string) {
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Faculty voting error:", error);
 
-    if (error.code === 11000) {
+    const errorCode =
+      typeof error === "object" && error !== null && "code" in error
+        ? error.code
+        : undefined;
+
+    if (errorCode === 11000) {
       return {
         success: false,
         message: "You have already voted for this faculty.",
@@ -235,7 +254,10 @@ export async function voteFacultyAction(facultyId: string) {
 
     return {
       success: false,
-      message: error.message || "Something went wrong while voting.",
+      message:
+        error instanceof Error
+          ? error.message
+          : "Something went wrong while voting.",
       upvoteCount: 0,
     };
   } finally {

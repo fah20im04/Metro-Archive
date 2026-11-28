@@ -6,6 +6,7 @@ import { getCurrentUserAction } from "@/actions/auth";
 import QuestionPaper from "@/models/QuestionPaper";
 import { questionPaperSchema } from "@/lib/validations/questionPaper";
 import { revalidatePath } from "next/cache";
+import { unstable_rethrow } from "next/navigation";
 import mongoose from "mongoose";
 
 interface GetQuestionPapersFilters {
@@ -241,6 +242,7 @@ export async function getMyQuestionPapersAction() {
       papers: JSON.parse(JSON.stringify(papers)),
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Get my question papers error:", error);
 
     return {
