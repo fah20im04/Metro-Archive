@@ -19,11 +19,11 @@ export async function sendPasswordResetCode(
   }
 
   await transporter.sendMail({
-    from: `"CampusVault" <${process.env.SMTP_USER}>`,
+    from: `"MUArchive" <${process.env.SMTP_USER}>`,
     to: email,
-    subject: "CampusVault - Password Reset Verification Code",
+    subject: "MUArchive - Password Reset Verification Code",
 
-    text: `Your CampusVault password reset verification code is ${code}. It expires in 5 minutes.`,
+    text: `Your MUArchive password reset verification code is ${code}. It expires in 5 minutes.`,
 
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 500px; margin: auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">

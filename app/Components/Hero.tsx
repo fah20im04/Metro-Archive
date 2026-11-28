@@ -30,7 +30,7 @@ export default function Hero() {
           <span className="text-primary">all in one place.</span>
         </h1>
 
-        <p className="mt-5 max-w-xl text-base leading-relaxed text-foreground/80 sm:text-lg">
+        <p className="mt-5 max-w-xl text-base leading-relaxed text-white/60 sm:text-lg">
           Semester archives, past question papers, shared notes, and faculty
           insights — curated by students, for students.
         </p>
@@ -46,7 +46,7 @@ export default function Hero() {
           </Link>
 
           <Link
-            href="/questionBank"
+            href="/question-bank"
             className="group inline-flex items-center gap-2 rounded-full border border-border/70 bg-surface/65 px-4 py-2 text-sm font-medium text-foreground backdrop-blur-md transition hover:border-primary/40 hover:bg-surface/90 hover:text-primary"
           >
             <FileText size={15} className="text-accent" />
