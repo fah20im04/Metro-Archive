@@ -156,7 +156,7 @@ export default function CreateQuestionPaperModal({
                 name="departmentName"
                 value={form.departmentName}
                 onChange={handleChange}
-                placeholder="e.g. Computer Science and Engineering"
+                placeholder="e.g. CSE"
                 className={inputClass}
               />
             </div>
@@ -182,7 +182,7 @@ export default function CreateQuestionPaperModal({
                 name="batch"
                 value={form.batch}
                 onChange={handleChange}
-                placeholder="e.g. 61"
+                placeholder="e.g. 60"
                 className={inputClass}
               />
             </div>
