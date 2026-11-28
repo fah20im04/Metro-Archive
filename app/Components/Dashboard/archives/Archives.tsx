@@ -12,7 +12,7 @@ import {
   Search,
 } from "lucide-react";
 
-import type { ResourceItem } from "@/app/Components/archive/Archive";
+import type { ResourceItem } from "../../Reusable/ArchiveCard";
 import { createNoteAction } from "@/actions/resource";
 import CreateArchiveModal, { CreateNoteData } from "./CreateArchiveModal";
 import { toast } from "sonner";

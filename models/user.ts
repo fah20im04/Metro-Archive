@@ -6,6 +6,7 @@ export type UserRole = "student" | "faculty" | "admin";
 export type AccountStatus = "pending" | "active" | "suspended";
 
 export interface IUser {
+  departmentId: Types.ObjectId | null;
   name: string;
   universityId: string;
   email: string;

@@ -15,7 +15,7 @@ const globalForMongoose = globalThis as typeof globalThis & {
 async function connectDB() {
   if (!globalForMongoose.mongooseConnection) {
     globalForMongoose.mongooseConnection = mongoose
-      .connect(MONGODB_URI)
+      .connect(MONGODB_URI!)
       .catch((error) => {
         globalForMongoose.mongooseConnection = undefined;
         throw error;

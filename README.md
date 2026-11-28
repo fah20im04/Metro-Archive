@@ -36,7 +36,7 @@ MONGODB_URI=your_mongodb_connection_string
 SESSION_SECRET=at_least_32_random_characters
 ```
 
-Open http://localhost:3000. To check the DB connection, hit `/api/test-db`.
+Open http://localhost:3000. To check the DB connection, hit `/api/test`.
 
 ## Folder map
 

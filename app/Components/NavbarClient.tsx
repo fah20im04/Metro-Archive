@@ -59,9 +59,9 @@ export default function NavbarClient({ currentUser }: NavbarClientProps) {
     { label: "Home", href: "/" },
     ...(isLoggedIn
       ? [
-        { label: "Archives", href: "/archives" },
-        { label: "Question Bank", href: "/question-bank" },
-      ]
+          { label: "Archives", href: "/archives" },
+          { label: "Question Bank", href: "/question-bank" },
+        ]
       : []),
     { label: "Faculty", href: "/faculty" },
     { label: "About Us", href: "/about-us" },
@@ -70,7 +70,9 @@ export default function NavbarClient({ currentUser }: NavbarClientProps) {
   // A link is active on its own route and on any nested route
   // (e.g. /faculty/123 keeps "Faculty" highlighted). "/" matches only itself.
   const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+    href === "/"
+      ? pathname === "/"
+      : pathname === href || pathname.startsWith(`${href}/`);
 
   // Theme toggle
   const toggleTheme = () => {
@@ -147,12 +149,15 @@ export default function NavbarClient({ currentUser }: NavbarClientProps) {
           onClick={closeMenus}
           className="flex shrink-0 items-center gap-2.5"
         >
-
           {/* MU Logo */}
           <div className="relative h-10 w-16 overflow-hidden">
             {/* <Image src="/svg.webp" alt="description" fill className="object-cover" /> */}
-            <Image src={'/mu_logo.png'} alt="Metropolitan University logo"
-              fill className="object-cover rounded-xl"
+            <Image
+              src={"/mu_logo.png"}
+              alt="Metropolitan University logo"
+              sizes="24"
+              fill
+              className="object-cover rounded-xl"
             />
           </div>
 
@@ -168,10 +173,11 @@ export default function NavbarClient({ currentUser }: NavbarClientProps) {
               key={link.href}
               href={link.href}
               aria-current={isActive(link.href) ? "page" : undefined}
-              className={`text-sm transition-colors ${isActive(link.href)
-                ? "font-semibold text-primary"
-                : "font-medium text-muted hover:text-primary"
-                }`}
+              className={`text-sm transition-colors ${
+                isActive(link.href)
+                  ? "font-semibold text-primary"
+                  : "font-medium text-muted hover:text-primary"
+              }`}
             >
               {link.label}
             </Link>
@@ -211,7 +217,10 @@ export default function NavbarClient({ currentUser }: NavbarClientProps) {
                       className="block rounded-lg no-underline! transition hover:bg-surface-secondary"
                     >
                       <div className="flex items-center gap-3 p-1">
-                        <UserCircle size={32} className="shrink-0 text-primary" />
+                        <UserCircle
+                          size={32}
+                          className="shrink-0 text-primary"
+                        />
 
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-foreground">
@@ -296,10 +305,11 @@ export default function NavbarClient({ currentUser }: NavbarClientProps) {
                 href={link.href}
                 onClick={closeMenus}
                 aria-current={isActive(link.href) ? "page" : undefined}
-                className={`rounded-lg px-3 py-2.5 text-sm font-medium transition ${isActive(link.href)
-                  ? "bg-primary-light text-primary"
-                  : "text-foreground hover:bg-surface-secondary hover:text-primary"
-                  }`}
+                className={`rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                  isActive(link.href)
+                    ? "bg-primary-light text-primary"
+                    : "text-foreground hover:bg-surface-secondary hover:text-primary"
+                }`}
               >
                 {link.label}
               </Link>
@@ -322,7 +332,9 @@ export default function NavbarClient({ currentUser }: NavbarClientProps) {
                           {currentUser.name}
                         </p>
 
-                        <p className="text-xs text-muted">{currentUser.universityId}</p>
+                        <p className="text-xs text-muted">
+                          {currentUser.universityId}
+                        </p>
                       </div>
                     </div>
                   </Link>
