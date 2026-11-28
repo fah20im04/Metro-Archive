@@ -23,6 +23,7 @@ export interface IUser {
   passwordResetSentAt: Date | null;
   passwordResetVerifiedExpires: Date | null;
 
+
   createdAt: Date;
   updatedAt: Date;
 }
@@ -59,6 +60,7 @@ const UserSchema = new Schema<IUser>(
       required: true,
       select: false,
     },
+    
 
     role: {
       type: String,

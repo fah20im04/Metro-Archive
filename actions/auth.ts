@@ -240,6 +240,7 @@ export async function loginAction(
 // FORGOT PASSWORD - SEND OTP
 // ----------------------------------------
 
+
 export async function forgotPasswordAction(
   _prevState: ActionResponse | null,
   formData: FormData
@@ -248,6 +249,7 @@ export async function forgotPasswordAction(
     "If an active account exists with that email, a verification code will be sent.";
 
   try {
+    // 1. Validate email
     const validated = forgotPasswordSchema.safeParse({
       email: formData.get("email"),
     });
@@ -262,63 +264,116 @@ export async function forgotPasswordAction(
 
     await connectDB();
 
+    // 2. Find active user
     const user = await User.findOne({
       email: validated.data.email,
       accountStatus: "active",
-    }).select(
-      "+passwordResetSentAt"
-    );
+    }).select("+passwordResetSentAt");
 
-    // Do not reveal whether an account exists.
+    // Do not reveal whether an account exists
     if (!user) {
-      return { success: true, message: genericMessage };
+      console.log("Forgot password: No active account found.");
+      return {
+        success: true,
+        message: genericMessage,
+      };
     }
 
-    // 60-second resend cooldown.
+    // 3. Check 60-second resend cooldown
     if (
       user.passwordResetSentAt &&
-      Date.now() - new Date(user.passwordResetSentAt).getTime() <
+      Date.now() -
+        new Date(user.passwordResetSentAt).getTime() <
         60 * 1000
     ) {
-      return { success: true, message: genericMessage };
+      console.log("Forgot password: Resend cooldown active.");
+
+      return {
+        success: true,
+        message: genericMessage,
+      };
     }
 
+    // 4. Generate a new 6-digit OTP
     const code = randomInt(100000, 1000000).toString();
 
     user.passwordResetCodeHash = hashValue(code);
-    user.passwordResetExpires = new Date(Date.now() + 5 * 60 * 1000);
+    user.passwordResetExpires = new Date(
+      Date.now() + 5 * 60 * 1000
+    );
     user.passwordResetAttempts = 0;
     user.passwordResetSentAt = new Date();
 
-    // Clear any previous verified reset authorization.
+    // Clear previous reset authorization
     user.passwordResetVerifiedTokenHash = null;
     user.passwordResetVerifiedExpires = null;
 
+    // 5. Save OTP to MongoDB
     await user.save();
 
+    // 6. Verify that OTP was actually saved
+    const savedUser = await User.findById(user._id).select(
+      "+passwordResetCodeHash +passwordResetExpires +passwordResetAttempts"
+    );
+
+    console.log("========== OTP SAVE DEBUG ==========");
+    console.log("Email:", user.email);
+    console.log("User ID:", user._id);
+    console.log(
+      "Hash saved:",
+      !!savedUser?.passwordResetCodeHash
+    );
+    console.log("Expiry saved:", savedUser?.passwordResetExpires);
+    console.log("Attempts:", savedUser?.passwordResetAttempts);
+    console.log("====================================");
+
+    // Stop if MongoDB did not persist the OTP
+    if (
+      !savedUser ||
+      !savedUser.passwordResetCodeHash ||
+      !savedUser.passwordResetExpires
+    ) {
+      throw new Error("OTP was not saved correctly.");
+    }
+
+    // 7. Send OTP email
     try {
       await sendPasswordResetCode(user.email, code);
+
+      console.log(
+        "OTP EMAIL SENT SUCCESSFULLY:",
+        user.email
+      );
     } catch (emailError) {
-      // Do not leave a usable code if email delivery failed.
+      console.error("OTP EMAIL DELIVERY FAILED:", emailError);
+
+      // Remove OTP if email delivery fails
       user.passwordResetCodeHash = null;
       user.passwordResetExpires = null;
       user.passwordResetAttempts = 0;
       user.passwordResetSentAt = null;
+
       await user.save();
 
       throw emailError;
     }
 
-    return { success: true, message: genericMessage };
+    // 8. Return generic success response
+    return {
+      success: true,
+      message: genericMessage,
+    };
   } catch (error) {
     console.error("Forgot password action error:", error);
 
     return {
       success: false,
-      message: "Unable to send the verification code. Please try again later.",
+      message:
+        "Unable to send the verification code. Please try again later.",
     };
   }
 }
+
 
 // ----------------------------------------
 // VERIFY PASSWORD RESET OTP
@@ -346,12 +401,34 @@ export async function verifyResetCodeAction(
 
     await connectDB();
 
-    const user = await User.findOne({
-      email,
-      accountStatus: "active",
-    }).select(
-      "+passwordResetCodeHash +passwordResetExpires +passwordResetAttempts"
-    );
+   const user = await User.findOne({
+  email,
+  accountStatus: "active",
+}).select(
+  "+passwordResetCodeHash +passwordResetExpires +passwordResetAttempts"
+);
+
+// TEMPORARY DEBUG LOGS
+console.log("========== OTP DEBUG ==========");
+console.log("Verification email:", email);
+console.log("User found:", !!user);
+console.log("OTP hash exists:", !!user?.passwordResetCodeHash);
+console.log("OTP expiry:", user?.passwordResetExpires);
+console.log("OTP attempts:", user?.passwordResetAttempts);
+console.log("Current time:", new Date());
+console.log("================================");
+
+if (
+  !user ||
+  !user.passwordResetCodeHash ||
+  !user.passwordResetExpires ||
+  new Date(user.passwordResetExpires).getTime() <= Date.now()
+) {
+  return {
+    success: false,
+    message: "The verification code is invalid or expired.",
+  };
+}
 
     if (
       !user ||
@@ -419,6 +496,8 @@ export async function verifyResetCodeAction(
       success: true,
       message: "Verification successful. You can now reset your password.",
     };
+    
+
   } catch (error) {
     console.error("Verify reset code action error:", error);
 
