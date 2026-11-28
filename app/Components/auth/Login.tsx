@@ -31,9 +31,8 @@ export default function Login() {
   useEffect(() => {
     if (state?.success) {
       router.replace("/");
-      router.refresh();
     }
-  }, [state, router]);
+  }, [state?.success, router]);
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background px-4 py-12 transition-colors duration-200 sm:px-6 lg:px-8">
