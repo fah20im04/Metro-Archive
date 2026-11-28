@@ -68,6 +68,7 @@ export const verifyResetCodeSchema = z.object({
     .regex(/^\d{6}$/, "Enter a valid 6-digit verification code"),
 });
 
+
 // Reset password
 export const resetPasswordSchema = z.object({
   email: z.string()
