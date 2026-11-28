@@ -5,6 +5,9 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight,
+  ArrowUpDown,
+  Briefcase,
+  Building2,
   GraduationCap,
   Search,
   SlidersHorizontal,
@@ -15,6 +18,7 @@ import {
 } from "lucide-react";
 
 import { DEPARTMENTS } from "@/app/data/department";
+import SelectField from "@/app/Components/Form/SelectField";
 
 interface FacultyMember {
   _id: string;
@@ -33,6 +37,12 @@ type SortOption = "default" | "most-liked" | "least-liked";
 
 const ITEMS_PER_PAGE = 9;
 
+const SORT_OPTIONS = [
+  { value: "default", label: "Sort: Default" },
+  { value: "most-liked", label: "Likes: Most to Least" },
+  { value: "least-liked", label: "Likes: Least to Most" },
+];
+
 export default function FacultyCardContainer({
   faculty,
 }: FacultyCardContainerProps) {
@@ -50,6 +60,20 @@ export default function FacultyCardContainer({
       ).sort(),
     [faculty],
   );
+
+  // Dropdown options, each with an "All" choice first
+  const departmentOptions = [
+    { value: "all", label: "All departments" },
+    ...DEPARTMENTS.map((item) => ({
+      value: String(item._id),
+      label: item.name,
+    })),
+  ];
+
+  const designationOptions = [
+    { value: "all", label: "All designations" },
+    ...designations.map((item) => ({ value: item, label: item })),
+  ];
 
   // Filter and sort faculty members
   const filteredFaculty = useMemo(() => {
@@ -117,7 +141,10 @@ export default function FacultyCardContainer({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {/* Search */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search
+              size={18}
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
+            />
 
             <input
               value={search}
@@ -126,60 +153,52 @@ export default function FacultyCardContainer({
                 setCurrentPage(1);
               }}
               placeholder="Search by name or designation..."
-              className="h-11 w-full rounded-lg border border-border bg-background pl-10 pr-4 text-sm outline-none focus:border-primary"
+              aria-label="Search faculty"
+              className="w-full rounded-xl border border-default bg-surface py-3.5 pl-11 pr-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/80 hover:border-strong focus:border-primary focus:ring-4 focus:ring-primary/10"
             />
           </div>
 
           {/* Department filter */}
-          <select
+          <SelectField
+            id="faculty-department-filter"
+            ariaLabel="Filter by department"
+            icon={Building2}
             value={department}
+            placeholder="All departments"
+            options={departmentOptions}
             onChange={(event) => {
               setDepartment(event.target.value);
               setCurrentPage(1);
             }}
-            className="h-11 rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-primary"
-          >
-            <option value="all">All departments</option>
-
-            {DEPARTMENTS.map((item) => (
-              <option key={item._id} value={String(item._id)}>
-                {item.name}
-              </option>
-            ))}
-          </select>
+          />
 
           {/* Designation filter */}
-          <select
+          <SelectField
+            id="faculty-designation-filter"
+            ariaLabel="Filter by designation"
+            icon={Briefcase}
             value={designation}
+            placeholder="All designations"
+            options={designationOptions}
             onChange={(event) => {
               setDesignation(event.target.value);
               setCurrentPage(1);
             }}
-            className="h-11 rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-primary"
-          >
-            <option value="all">All designations</option>
-
-            {designations.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
+          />
 
           {/* Sort by likes */}
-          <select
+          <SelectField
+            id="faculty-sort"
+            ariaLabel="Sort by like count"
+            icon={ArrowUpDown}
             value={sortBy}
+            placeholder="Sort: Default"
+            options={SORT_OPTIONS}
             onChange={(event) => {
               setSortBy(event.target.value as SortOption);
               setCurrentPage(1);
             }}
-            aria-label="Sort by like count"
-            className="h-11 rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-primary"
-          >
-            <option value="default">Sort: Default</option>
-            <option value="most-liked">Likes: Most to Least</option>
-            <option value="least-liked">Likes: Least to Most</option>
-          </select>
+          />
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">

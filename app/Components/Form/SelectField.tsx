@@ -22,6 +22,8 @@ type SelectFieldProps = {
   icon?: LucideIcon;
   options: Option[];
   required?: boolean;
+  // Accessible name when there is no visible <label htmlFor={id}>.
+  ariaLabel?: string;
   onChange: (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
 };
 
@@ -34,6 +36,7 @@ export default function SelectField({
   icon: Icon,
   options,
   required = false,
+  ariaLabel,
   onChange,
 }: SelectFieldProps) {
   const [open, setOpen] = useState(false);
@@ -147,6 +150,7 @@ export default function SelectField({
         id={id}
         type="button"
         role="combobox"
+        aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
