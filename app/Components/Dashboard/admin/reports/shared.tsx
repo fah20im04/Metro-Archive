@@ -10,6 +10,10 @@ export const tooltipStyle = {
 
 export const axisTick = { fill: "var(--muted)", fontSize: 12 };
 
+// Reset button for the report filters; same height and border as SelectField
+export const resetButtonClass =
+    "inline-flex items-center justify-center gap-2 rounded-xl border border-default bg-surface px-4 py-3.5 text-sm font-medium text-muted transition hover:border-strong hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40";
+
 export function ChartCard({
     title,
     description,
