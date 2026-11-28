@@ -4,13 +4,23 @@
 import { cookies } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
 import bcrypt from "bcryptjs";
+import {
+  createHash,
+  randomBytes,
+  randomInt,
+  timingSafeEqual,
+} from "crypto";
 
 import connectDB from "@/lib/mongodb";
 import User from "@/models/user";
+import { sendPasswordResetCode } from "@/lib/email";
 
 import {
   registerSchema,
   loginSchema,
+  forgotPasswordSchema,
+  verifyResetCodeSchema,
+  resetPasswordSchema,
 } from "@/lib/validations/auth";
 
 import {
@@ -30,17 +40,43 @@ type ActionResponse = {
   errors?: Record<string, string[] | undefined>;
 };
 
+const RESET_COOKIE = "campusvault-password-reset";
+
+const RESET_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "strict" as const,
+  path: "/",
+  maxAge: 10 * 60,
+};
+
+// ----------------------------------------
+// HELPERS
+// ----------------------------------------
+
+function hashValue(value: string) {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+function safeCompareHash(value: string, storedHash: string) {
+  const valueHash = Buffer.from(hashValue(value), "hex");
+  const stored = Buffer.from(storedHash, "hex");
+
+  return (
+    valueHash.length === stored.length &&
+    timingSafeEqual(valueHash, stored)
+  );
+}
+
 // ----------------------------------------
 // REGISTER ACTION
 // ----------------------------------------
-
 
 export async function registerAction(
   _prevState: ActionResponse | null,
   formData: FormData
 ): Promise<ActionResponse> {
   try {
-    // 1. Validate registration data using Zod
     const validated = registerSchema.safeParse({
       name: formData.get("name"),
       universityId: formData.get("universityId"),
@@ -60,15 +96,12 @@ export async function registerAction(
 
     const data = validated.data;
 
-    // 2. Connect to MongoDB
     await connectDB();
 
-    // 3. Normalize user information
     const universityId = data.universityId.trim().toUpperCase();
     const email = data.email.trim().toLowerCase();
     const departmentName = data.departmentName.trim().toUpperCase();
 
-    // 4. Check for existing University ID or email
     const existingUser = await User.findOne({
       $or: [{ universityId }, { email }],
     });
@@ -81,10 +114,8 @@ export async function registerAction(
       };
     }
 
-    // 5. Hash password
     const passwordHash = await bcrypt.hash(data.password, 12);
 
-    // 6. Create student account
     await User.create({
       name: data.name.trim(),
       universityId,
@@ -96,13 +127,11 @@ export async function registerAction(
       accountStatus: "active",
     });
 
-    // 7. Return success response
     return {
       success: true,
       message: "Registration successful. You can now log in.",
     };
   } catch (error) {
-    // Handle duplicate key errors
     if (
       error instanceof Error &&
       "code" in error &&
@@ -123,7 +152,6 @@ export async function registerAction(
     };
   }
 }
-
 
 // ----------------------------------------
 // LOGIN ACTION
@@ -209,6 +237,298 @@ export async function loginAction(
 }
 
 // ----------------------------------------
+// FORGOT PASSWORD - SEND OTP
+// ----------------------------------------
+
+export async function forgotPasswordAction(
+  _prevState: ActionResponse | null,
+  formData: FormData
+): Promise<ActionResponse> {
+  const genericMessage =
+    "If an active account exists with that email, a verification code will be sent.";
+
+  try {
+    const validated = forgotPasswordSchema.safeParse({
+      email: formData.get("email"),
+    });
+
+    if (!validated.success) {
+      return {
+        success: false,
+        message: "Please enter a valid email address.",
+        errors: validated.error.flatten().fieldErrors,
+      };
+    }
+
+    await connectDB();
+
+    const user = await User.findOne({
+      email: validated.data.email,
+      accountStatus: "active",
+    }).select(
+      "+passwordResetSentAt"
+    );
+
+    // Do not reveal whether an account exists.
+    if (!user) {
+      return { success: true, message: genericMessage };
+    }
+
+    // 60-second resend cooldown.
+    if (
+      user.passwordResetSentAt &&
+      Date.now() - new Date(user.passwordResetSentAt).getTime() <
+        60 * 1000
+    ) {
+      return { success: true, message: genericMessage };
+    }
+
+    const code = randomInt(100000, 1000000).toString();
+
+    user.passwordResetCodeHash = hashValue(code);
+    user.passwordResetExpires = new Date(Date.now() + 5 * 60 * 1000);
+    user.passwordResetAttempts = 0;
+    user.passwordResetSentAt = new Date();
+
+    // Clear any previous verified reset authorization.
+    user.passwordResetVerifiedTokenHash = null;
+    user.passwordResetVerifiedExpires = null;
+
+    await user.save();
+
+    try {
+      await sendPasswordResetCode(user.email, code);
+    } catch (emailError) {
+      // Do not leave a usable code if email delivery failed.
+      user.passwordResetCodeHash = null;
+      user.passwordResetExpires = null;
+      user.passwordResetAttempts = 0;
+      user.passwordResetSentAt = null;
+      await user.save();
+
+      throw emailError;
+    }
+
+    return { success: true, message: genericMessage };
+  } catch (error) {
+    console.error("Forgot password action error:", error);
+
+    return {
+      success: false,
+      message: "Unable to send the verification code. Please try again later.",
+    };
+  }
+}
+
+// ----------------------------------------
+// VERIFY PASSWORD RESET OTP
+// ----------------------------------------
+
+export async function verifyResetCodeAction(
+  _prevState: ActionResponse | null,
+  formData: FormData
+): Promise<ActionResponse> {
+  try {
+    const validated = verifyResetCodeSchema.safeParse({
+      email: formData.get("email"),
+      code: formData.get("code"),
+    });
+
+    if (!validated.success) {
+      return {
+        success: false,
+        message: "Please enter a valid verification code.",
+        errors: validated.error.flatten().fieldErrors,
+      };
+    }
+
+    const { email, code } = validated.data;
+
+    await connectDB();
+
+    const user = await User.findOne({
+      email,
+      accountStatus: "active",
+    }).select(
+      "+passwordResetCodeHash +passwordResetExpires +passwordResetAttempts"
+    );
+
+    if (
+      !user ||
+      !user.passwordResetCodeHash ||
+      !user.passwordResetExpires ||
+      new Date(user.passwordResetExpires).getTime() <= Date.now()
+    ) {
+      return {
+        success: false,
+        message: "The verification code is invalid or expired.",
+      };
+    }
+
+    if (user.passwordResetAttempts >= 5) {
+      user.passwordResetCodeHash = null;
+      user.passwordResetExpires = null;
+      user.passwordResetAttempts = 0;
+      await user.save();
+
+      return {
+        success: false,
+        message: "Too many attempts. Please request a new code.",
+      };
+    }
+
+    const isValid = safeCompareHash(
+      code,
+      user.passwordResetCodeHash
+    );
+
+    if (!isValid) {
+      user.passwordResetAttempts += 1;
+      await user.save();
+
+      return {
+        success: false,
+        message: "The verification code is incorrect.",
+      };
+    }
+
+    // Generate a separate, short-lived reset authorization token.
+    const resetToken = randomBytes(32).toString("hex");
+
+    user.passwordResetVerifiedTokenHash = hashValue(resetToken);
+    user.passwordResetVerifiedExpires = new Date(
+      Date.now() + 10 * 60 * 1000
+    );
+
+    // OTP is no longer usable.
+    user.passwordResetCodeHash = null;
+    user.passwordResetExpires = null;
+    user.passwordResetAttempts = 0;
+
+    await user.save();
+
+    const cookieStore = await cookies();
+
+    cookieStore.set(
+      RESET_COOKIE,
+      resetToken,
+      RESET_COOKIE_OPTIONS
+    );
+
+    return {
+      success: true,
+      message: "Verification successful. You can now reset your password.",
+    };
+  } catch (error) {
+    console.error("Verify reset code action error:", error);
+
+    return {
+      success: false,
+      message: "Something went wrong while verifying your code.",
+    };
+  }
+}
+
+// ----------------------------------------
+// RESET PASSWORD
+// ----------------------------------------
+
+export async function resetPasswordAction(
+  _prevState: ActionResponse | null,
+  formData: FormData
+): Promise<ActionResponse> {
+  try {
+    const validated = resetPasswordSchema.safeParse({
+      email: formData.get("email"),
+      password: formData.get("password"),
+      confirmPassword: formData.get("confirmPassword"),
+    });
+
+    if (!validated.success) {
+      return {
+        success: false,
+        message: "Please correct the errors.",
+        errors: validated.error.flatten().fieldErrors,
+      };
+    }
+
+    const cookieStore = await cookies();
+    const resetToken = cookieStore.get(RESET_COOKIE)?.value;
+
+    if (!resetToken) {
+      return {
+        success: false,
+        message: "Your password reset session has expired. Please start again.",
+      };
+    }
+
+    await connectDB();
+
+    const user = await User.findOne({
+      email: validated.data.email,
+      accountStatus: "active",
+    }).select(
+      "+passwordResetVerifiedTokenHash +passwordResetVerifiedExpires"
+    );
+
+    if (
+      !user ||
+      !user.passwordResetVerifiedTokenHash ||
+      !user.passwordResetVerifiedExpires ||
+      new Date(user.passwordResetVerifiedExpires).getTime() <= Date.now() ||
+      !safeCompareHash(
+        resetToken,
+        user.passwordResetVerifiedTokenHash
+      )
+    ) {
+      cookieStore.set(RESET_COOKIE, "", {
+        ...RESET_COOKIE_OPTIONS,
+        maxAge: 0,
+      });
+
+      return {
+        success: false,
+        message: "Your password reset session has expired. Please start again.",
+      };
+    }
+
+    const passwordHash = await bcrypt.hash(
+      validated.data.password,
+      12
+    );
+
+    user.passwordHash = passwordHash;
+
+    // Invalidate reset authorization and all OTP data.
+    user.passwordResetCodeHash = null;
+    user.passwordResetExpires = null;
+    user.passwordResetAttempts = 0;
+    user.passwordResetSentAt = null;
+    user.passwordResetVerifiedTokenHash = null;
+    user.passwordResetVerifiedExpires = null;
+
+    await user.save();
+
+    cookieStore.set(RESET_COOKIE, "", {
+      ...RESET_COOKIE_OPTIONS,
+      maxAge: 0,
+    });
+
+    return {
+      success: true,
+      message: "Your password has been reset successfully. Please log in.",
+    };
+  } catch (error) {
+    console.error("Reset password action error:", error);
+
+    return {
+      success: false,
+      message: "Something went wrong while resetting your password.",
+    };
+  }
+}
+
+// ----------------------------------------
 // LOGOUT ACTION
 // ----------------------------------------
 
@@ -238,7 +558,6 @@ export async function logoutAction(): Promise<ActionResponse> {
 // ----------------------------------------
 // CURRENT USER ACTION
 // ----------------------------------------
-
 
 export async function getCurrentUserAction() {
   try {
@@ -300,4 +619,3 @@ export async function getCurrentUserAction() {
     };
   }
 }
-
