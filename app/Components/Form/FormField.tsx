@@ -1,6 +1,6 @@
-
 import type { ChangeEvent } from "react";
 import type { LucideIcon } from "lucide-react";
+import SelectField from "./SelectField";
 
 type Option = {
   value: string;
@@ -13,9 +13,7 @@ type FormFieldProps = {
   value: string;
   placeholder: string;
   icon: LucideIcon;
-  onChange: (
-    event: ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => void;
+  onChange: (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
 
   type?: "text" | "email";
   required?: boolean;
@@ -65,32 +63,23 @@ export default function FormField({
         )}
       </label>
 
-      <div className="relative">
-        <Icon
-          size={18}
-          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
+      {options ? (
+        <SelectField
+          id={id}
+          value={value}
+          placeholder={placeholder}
+          icon={Icon}
+          options={options}
+          required={required}
+          onChange={onChange}
         />
+      ) : (
+        <div className="relative">
+          <Icon
+            size={18}
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
+          />
 
-        {options ? (
-          <select
-            id={id}
-            name={id}
-            value={value}
-            onChange={onChange}
-            required={required}
-            className={inputClass}
-          >
-            <option value="" disabled>
-              {placeholder}
-            </option>
-
-            {options.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        ) : (
           <input
             id={id}
             name={id}
@@ -106,8 +95,8 @@ export default function FormField({
             title={title}
             className={inputClass}
           />
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
