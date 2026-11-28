@@ -1,5 +1,6 @@
 
 import { NextRequest, NextResponse } from "next/server";
+import { unstable_rethrow } from "next/navigation";
 
 import connectDB from "@/lib/mongodb";
 import User from "@/models/user";
@@ -142,6 +143,7 @@ export async function GET(request: NextRequest) {
       }
     );
   } catch (error: unknown) {
+    unstable_rethrow(error);
     console.error("Session verification error:", error);
 
     return NextResponse.json(

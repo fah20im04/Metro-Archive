@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -146,9 +147,12 @@ export default function FacultyDetails({
           <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
             {/* Profile image */}
             {faculty.profileImage ? (
-              <img
+              <Image
                 src={faculty.profileImage}
                 alt={faculty.name}
+                width={112}
+                height={112}
+                unoptimized
                 className="h-28 w-28 shrink-0 rounded-xl border border-border object-cover"
               />
             ) : (

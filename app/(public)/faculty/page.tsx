@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import FacultyCardContainer from "@/app/Components/Faculty/FacultyCardContainer";
 import { getFacultyAction } from "@/actions/faculty";
+import { connection } from "next/server";
 
 function FacultyLoading() {
   return (
@@ -17,6 +18,8 @@ function FacultyLoading() {
 }
 
 async function FacultyContent() {
+  await connection();
+
   const result = await getFacultyAction();
 
   if (!result.success) {

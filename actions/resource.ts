@@ -2,6 +2,7 @@
   "use server";
 
   import mongoose from "mongoose";
+  import { unstable_rethrow } from "next/navigation";
   import { revalidatePath } from "next/cache";
 
   import connectDB from "@/lib/mongodb";
@@ -159,18 +160,20 @@ export async function createNoteAction(data: CreateNoteInput) {
     try {
       await connectDB();
 
-      const query: Record<string, any> = {};
+      const query = Resource.find();
 
       if (filters.courseCode) {
-        query.courseCode = filters.courseCode.trim().toUpperCase();
+        query.where("courseCode").equals(filters.courseCode.trim().toUpperCase());
       }
 
       if (filters.departmentCode) {
-        query.departmentCode = filters.departmentCode.trim().toUpperCase();
+        query
+          .where("departmentCode")
+          .equals(filters.departmentCode.trim().toUpperCase());
       }
 
       if (filters.resourceType) {
-        query.resourceType = filters.resourceType;
+        query.where("resourceType").equals(filters.resourceType);
       }
 
       if (filters.search?.trim()) {
@@ -179,14 +182,14 @@ export async function createNoteAction(data: CreateNoteInput) {
           "\\$&"
         );
 
-        query.$or = [
+        query.or([
           { courseName: { $regex: search, $options: "i" } },
           { courseCode: { $regex: search, $options: "i" } },
           { resourceTitle: { $regex: search, $options: "i" } },
-        ];
+        ]);
       }
 
-      const resources = await Resource.find(query)
+      const resources = await query
         .populate("uploadedBy", "name universityId")
         .sort({ createdAt: -1 })
         .lean();
@@ -263,6 +266,7 @@ export async function createNoteAction(data: CreateNoteInput) {
         resources: JSON.parse(JSON.stringify(resources)),
       };
     } catch (error) {
+      unstable_rethrow(error);
       console.error("Get my resources error:", error);
 
       return {

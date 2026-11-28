@@ -2,8 +2,8 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { unstable_rethrow } from "next/navigation";
 import bcrypt from "bcryptjs";
-import { Types } from "mongoose";
 
 import connectDB from "@/lib/mongodb";
 import User from "@/models/user";
@@ -291,6 +291,7 @@ export async function getCurrentUserAction() {
       },
     };
   } catch (error) {
+    unstable_rethrow(error);
     console.error("Get current user action error:", error);
 
     return {

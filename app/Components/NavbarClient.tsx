@@ -33,19 +33,46 @@ type NavbarClientProps = {
   currentUser: CurrentUser | null;
 };
 
+function ThemeToggle({
+  isDark,
+  mounted,
+  onToggle,
+}: {
+  isDark: boolean;
+  mounted: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      disabled={!mounted}
+      aria-label="Toggle theme"
+      title="Toggle theme"
+      className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-foreground transition-colors hover:bg-surface-secondary disabled:cursor-default"
+    >
+      {!mounted ? (
+        <span className="h-[19px] w-[19px]" />
+      ) : isDark ? (
+        <Sun size={19} />
+      ) : (
+        <Moon size={19} />
+      )}
+    </button>
+  );
+}
+
 export default function NavbarClient({ currentUser }: NavbarClientProps) {
   const router = useRouter();
+  const pathname = usePathname();
 
   const { resolvedTheme, setTheme } = useTheme();
-
-  const pathname = usePathname();
 
   const [mounted, setMounted] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
-  // Wait until the component mounts before reading the actual theme.
   useEffect(() => {
     setMounted(true);
   }, []);
@@ -67,8 +94,7 @@ export default function NavbarClient({ currentUser }: NavbarClientProps) {
     { label: "About Us", href: "/about-us" },
   ];
 
-  // A link is active on its own route and on any nested route
-  // (e.g. /faculty/123 keeps "Faculty" highlighted). "/" matches only itself.
+  // Active route detection
   const isActive = (href: string) =>
     href === "/"
       ? pathname === "/"
@@ -112,34 +138,6 @@ export default function NavbarClient({ currentUser }: NavbarClientProps) {
     }
   };
 
-  // Reusable theme button
-  const ThemeToggle = () => (
-    <button
-      type="button"
-      onClick={toggleTheme}
-      disabled={!mounted}
-      aria-label={
-        !mounted
-          ? "Change theme"
-          : `Switch to ${isDark ? "light" : "dark"} mode`
-      }
-      title={
-        !mounted
-          ? "Change theme"
-          : `Switch to ${isDark ? "light" : "dark"} mode`
-      }
-      className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-foreground transition-colors hover:bg-surface-secondary disabled:cursor-default"
-    >
-      {!mounted ? (
-        <span className="h-4.75 w-4.75" />
-      ) : isDark ? (
-        <Sun size={19} />
-      ) : (
-        <Moon size={19} />
-      )}
-    </button>
-  );
-
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/95 text-foreground backdrop-blur-lg transition-colors">
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
@@ -149,15 +147,13 @@ export default function NavbarClient({ currentUser }: NavbarClientProps) {
           onClick={closeMenus}
           className="flex shrink-0 items-center gap-2.5"
         >
-          {/* MU Logo */}
           <div className="relative h-10 w-16 overflow-hidden">
-            {/* <Image src="/svg.webp" alt="description" fill className="object-cover" /> */}
             <Image
-              src={"/mu_logo.png"}
+              src="/mu_logo.png"
               alt="Metropolitan University logo"
-              sizes="24"
+              sizes="64px"
               fill
-              className="object-cover rounded-xl"
+              className="rounded-xl object-cover"
             />
           </div>
 
@@ -186,10 +182,13 @@ export default function NavbarClient({ currentUser }: NavbarClientProps) {
 
         {/* Desktop Actions */}
         <div className="hidden items-center gap-3 sm:flex">
-          <ThemeToggle />
+          <ThemeToggle
+            isDark={isDark}
+            mounted={mounted}
+            onToggle={toggleTheme}
+          />
 
           {currentUser ? (
-            /* Profile Dropdown */
             <div className="relative">
               <button
                 type="button"
@@ -258,7 +257,6 @@ export default function NavbarClient({ currentUser }: NavbarClientProps) {
               )}
             </div>
           ) : (
-            /* Authentication Links */
             <>
               <Link
                 href="/auth/login"
@@ -280,9 +278,12 @@ export default function NavbarClient({ currentUser }: NavbarClientProps) {
 
         {/* Mobile Actions */}
         <div className="flex items-center gap-2 sm:hidden">
-          <ThemeToggle />
+          <ThemeToggle
+            isDark={isDark}
+            mounted={mounted}
+            onToggle={toggleTheme}
+          />
 
-          {/* Mobile Menu Toggle */}
           <button
             type="button"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
@@ -318,7 +319,6 @@ export default function NavbarClient({ currentUser }: NavbarClientProps) {
             <div className="mt-2 flex flex-col gap-2 border-t border-border pt-3">
               {currentUser ? (
                 <>
-                  {/* Mobile User Information */}
                   <Link
                     href="/dashboard/settings"
                     onClick={closeMenus}

@@ -1,4 +1,3 @@
-import { BookOpen, FileText, Star, LibraryBig } from "lucide-react";
 import Footer from "./Footer";
 import Features from "./Features";
 import Hero from "./Hero";

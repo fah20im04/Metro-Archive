@@ -28,7 +28,7 @@ const developers: Developer[] = [
     name: "Fahim Ahmed Ayon",
     role: "Project Lead",
     bio: "Led the project and built most of its core: the database models, authentication, server actions, the archive and question bank backend, and the admin tools and user management.",
-    image: "/developed-by/pictures/fahim.jpg",
+    image: "/developed-by/pictures/fahim.jpeg",
     socials: {
       github: "https://github.com/fah20im04",
       linkedin: "https://www.linkedin.com/in/fahim-ahmed-ayon-07457a388",

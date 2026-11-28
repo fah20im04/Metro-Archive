@@ -49,20 +49,6 @@ const Archive = ({ resources, isLoggedIn }: ArchiveProps) => {
 
   const filters = ["All", "CSE", "BBA", "EEE", "Other"];
 
-  // Initialize like counts
-  useEffect(() => {
-    const initialStates: Record<string, LikeState> = {};
-
-    resources.forEach((resource) => {
-      initialStates[resource._id] = {
-        hasLiked: false,
-        likeCount: resource.likeCount ?? 0,
-      };
-    });
-
-    setLikeStates(initialStates);
-  }, [resources]);
-
   // Fetch current user's like status
   useEffect(() => {
     if (!isLoggedIn || resources.length === 0) return;
@@ -110,20 +96,6 @@ const Archive = ({ resources, isLoggedIn }: ArchiveProps) => {
       cancelled = true;
     };
   }, [resources, isLoggedIn]);
-
-  // Initialize bookmark counts and statuses
-  useEffect(() => {
-    const initialStates: Record<string, BookmarkState> = {};
-
-    resources.forEach((resource) => {
-      initialStates[resource._id] = {
-        hasBookmarked: false,
-        bookmarkCount: 0,
-      };
-    });
-
-    setBookmarkStates(initialStates);
-  }, [resources]);
 
   // Fetch bookmark statuses in one batch
   useEffect(() => {

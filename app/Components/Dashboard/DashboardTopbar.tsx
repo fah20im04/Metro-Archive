@@ -10,11 +10,8 @@ import {
   ChevronDown,
   UserRound,
   Settings,
-  LogOut,
   LayoutDashboard,
 } from "lucide-react";
-
-import { logoutAction } from "@/actions/auth";
 
 const pageTitles: Record<string, string> = {
   "/dashboard": "Dashboard Overview",

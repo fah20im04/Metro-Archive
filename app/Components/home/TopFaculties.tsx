@@ -102,6 +102,7 @@ export default async function TopFaculties() {
                           alt={faculty.name}
                           width={128}
                           height={128}
+                          unoptimized
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                         />
                       ) : (

@@ -1,10 +1,8 @@
 import Link from "next/link";
 import {
-  ArrowRight,
   BookOpen,
   FileText,
   GraduationCap,
-  Search,
   Star,
 } from "lucide-react";
 import HeroBackground from "./HeroBackground";

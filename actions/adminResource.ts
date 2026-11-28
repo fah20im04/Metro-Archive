@@ -7,8 +7,6 @@ import { getCurrentUserAction } from "@/actions/auth";
 import Resource from "@/models/Resource";
 import QuestionPaper from "@/models/QuestionPaper";
 
-import type { IQuestionPaper } from "@/models/QuestionPaper";
-
 import { createResourceSchema } from "@/lib/validations/resource";
 import { questionPaperSchema } from "@/lib/validations/questionPaper";
 

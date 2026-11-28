@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import {
   ArrowUpRight,
   Calendar,
@@ -9,7 +8,6 @@ import {
   FolderOpen,
   GraduationCap,
   Heart,
-  Search,
 } from "lucide-react";
 
 import type { ResourceItem } from "../../Reusable/ArchiveCard";

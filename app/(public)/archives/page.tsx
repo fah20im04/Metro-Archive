@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Archive from "@/app/Components/archive/Archive";
 import { getResourcesAction } from "@/actions/resource";
 import { getCurrentUserAction } from "@/actions/auth";
+import { connection } from "next/server";
 
 function ArchivesLoading() {
   return (
@@ -30,6 +31,8 @@ function ArchivesLoading() {
 }
 
 async function ArchiveContent() {
+  await connection();
+
   const [resourceResult, auth] = await Promise.all([
     getResourcesAction(),
     getCurrentUserAction(),
