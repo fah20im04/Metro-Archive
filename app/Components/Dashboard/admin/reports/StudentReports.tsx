@@ -12,12 +12,14 @@ import {
     XAxis,
     YAxis,
 } from "recharts";
-import { RefreshCw, Users } from "lucide-react";
+import { Building2, CalendarDays, RefreshCw, Users } from "lucide-react";
 
+import SelectField from "@/app/Components/Form/SelectField";
 import {
     ChartCard,
     EmptyChart,
     axisTick,
+    resetButtonClass,
     tooltipStyle,
 } from "./shared";
 
@@ -55,6 +57,23 @@ export default function StudentReports({ data, filters }: StudentReportsProps) {
 
     const { byDepartment, registrations } = data;
 
+    // Dropdown options from the data, with an "All" choice first
+    const departmentOptions = [
+        { value: "", label: "All departments" },
+        ...data.filterOptions.departments.map((department) => ({
+            value: department,
+            label: department,
+        })),
+    ];
+
+    const batchOptions = [
+        { value: "", label: "All batches" },
+        ...data.filterOptions.batches.map((batch) => ({
+            value: batch,
+            label: `Batch ${batch}`,
+        })),
+    ];
+
     const registrationsTotal = registrations.reduce(
         (sum, item) => sum + item.count,
         0,
@@ -80,46 +99,45 @@ export default function StudentReports({ data, filters }: StudentReportsProps) {
                 </div>
 
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <select
-                        value={filters.department}
-                        onChange={(e) =>
-                            updateFilters({ department: e.target.value, batch: filters.batch })
-                        }
-                        aria-label="Filter by department"
-                        className="h-11 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
-                    >
-                        <option value="">All departments</option>
-                        {data.filterOptions.departments.map((department) => (
-                            <option key={department} value={department}>
-                                {department}
-                            </option>
-                        ))}
-                    </select>
+                    <div className="sm:w-56">
+                        <SelectField
+                            id="student-report-department"
+                            ariaLabel="Filter by department"
+                            icon={Building2}
+                            value={filters.department}
+                            placeholder="All departments"
+                            options={departmentOptions}
+                            onChange={(e) =>
+                                updateFilters({
+                                    department: e.target.value,
+                                    batch: filters.batch,
+                                })
+                            }
+                        />
+                    </div>
 
-                    <select
-                        value={filters.batch}
-                        onChange={(e) =>
-                            updateFilters({
-                                department: filters.department,
-                                batch: e.target.value,
-                            })
-                        }
-                        aria-label="Filter by batch"
-                        className="h-11 rounded-xl border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-primary"
-                    >
-                        <option value="">All batches</option>
-                        {data.filterOptions.batches.map((batch) => (
-                            <option key={batch} value={batch}>
-                                Batch {batch}
-                            </option>
-                        ))}
-                    </select>
+                    <div className="sm:w-48">
+                        <SelectField
+                            id="student-report-batch"
+                            ariaLabel="Filter by batch"
+                            icon={CalendarDays}
+                            value={filters.batch}
+                            placeholder="All batches"
+                            options={batchOptions}
+                            onChange={(e) =>
+                                updateFilters({
+                                    department: filters.department,
+                                    batch: e.target.value,
+                                })
+                            }
+                        />
+                    </div>
 
                     <button
                         type="button"
                         onClick={() => updateFilters({ department: "", batch: "" })}
                         disabled={!hasFilters}
-                        className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-border px-4 text-sm font-medium text-muted transition hover:bg-background disabled:cursor-not-allowed disabled:opacity-40"
+                        className={resetButtonClass}
                     >
                         <RefreshCw size={15} />
                         Reset
