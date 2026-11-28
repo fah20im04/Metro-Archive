@@ -1,6 +1,20 @@
 "use client";
 
-import { Filter, Search, X } from "lucide-react";
+import {
+  Building2,
+  CalendarDays,
+  ClipboardList,
+  FileText,
+  Filter,
+  LayoutGrid,
+  Search,
+  Users,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+
+import SelectField from "@/app/Components/Form/SelectField";
+import { DEPARTMENTS } from "@/app/data/auth";
 import { RESOURCE_TYPES, EXAM_TYPES, type TabType } from "./types";
 
 interface Props {
@@ -32,10 +46,68 @@ interface Props {
   onClear: () => void;
 }
 
+// Same look as the register form's inputs and SelectField
 const inputClass =
-  "w-full rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10";
+  "w-full rounded-xl border border-default bg-surface py-3.5 pl-11 pr-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/80 hover:border-strong focus:border-primary focus:ring-4 focus:ring-primary/10";
 
 const labelClass = "mb-1.5 block text-xs font-semibold text-muted-foreground";
+
+// Dropdown options, with an "All" choice first (empty value = no filter)
+const RESOURCE_TYPE_OPTIONS = [
+  { value: "", label: "All resource types" },
+  ...RESOURCE_TYPES.map((type) => ({ value: type, label: type })),
+];
+
+// Same department codes students pick when they register and upload
+const DEPARTMENT_OPTIONS = [
+  { value: "", label: "All departments" },
+  ...DEPARTMENTS,
+];
+
+const EXAM_TYPE_OPTIONS = [
+  { value: "", label: "All exam types" },
+  ...EXAM_TYPES.map((type) => ({ value: type, label: type })),
+];
+
+// Text input with a leading icon and a label
+function FilterInput({
+  id,
+  label,
+  icon: Icon,
+  value,
+  onChange,
+  placeholder,
+}: {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className={labelClass}>
+        {label}
+      </label>
+
+      <div className="relative">
+        <Icon
+          size={18}
+          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
+        />
+
+        <input
+          id={id}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className={inputClass}
+        />
+      </div>
+    </div>
+  );
+}
 
 export default function ArchiveFilters({
   activeTab,
@@ -69,107 +141,109 @@ export default function ArchiveFilters({
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <div className="relative sm:col-span-2 lg:col-span-3">
           <Search
-            size={17}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            size={18}
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"
           />
 
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
+            aria-label="Search archives"
             placeholder={
               activeTab === "resources"
                 ? "Search by title, course, or department..."
                 : "Search by title, course, batch, or exam type..."
             }
-            className={`${inputClass} pl-10`}
+            className={inputClass}
           />
         </div>
 
         {activeTab === "resources" ? (
           <>
             <div>
-              <label className={labelClass}>Resource type</label>
-              <select
+              <label htmlFor="archive-resource-type" className={labelClass}>
+                Resource type
+              </label>
+              <SelectField
+                id="archive-resource-type"
+                icon={FileText}
                 value={resourceType}
+                placeholder="All resource types"
+                options={RESOURCE_TYPE_OPTIONS}
                 onChange={(e) => setResourceType(e.target.value)}
-                className={inputClass}
-              >
-                <option value="">All resource types</option>
-                {RESOURCE_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
 
             <div>
-              <label className={labelClass}>Department code</label>
-              <input
+              <label htmlFor="archive-department-code" className={labelClass}>
+                Department
+              </label>
+              <SelectField
+                id="archive-department-code"
+                icon={Building2}
                 value={departmentCode}
+                placeholder="All departments"
+                options={DEPARTMENT_OPTIONS}
                 onChange={(e) => setDepartmentCode(e.target.value)}
-                placeholder="e.g. CSE"
-                className={inputClass}
               />
             </div>
           </>
         ) : (
           <>
             <div>
-              <label className={labelClass}>Department</label>
-              <input
+              <label htmlFor="archive-department-name" className={labelClass}>
+                Department
+              </label>
+              <SelectField
+                id="archive-department-name"
+                icon={Building2}
                 value={departmentName}
+                placeholder="All departments"
+                options={DEPARTMENT_OPTIONS}
                 onChange={(e) => setDepartmentName(e.target.value)}
-                placeholder="Department name"
-                className={inputClass}
               />
             </div>
 
-            <div>
-              <label className={labelClass}>Semester</label>
-              <input
-                value={semester}
-                onChange={(e) => setSemester(e.target.value)}
-                placeholder="e.g. 3.2"
-                className={inputClass}
-              />
-            </div>
+            <FilterInput
+              id="archive-semester"
+              label="Semester"
+              icon={CalendarDays}
+              value={semester}
+              onChange={setSemester}
+              placeholder="e.g. 3.2"
+            />
+
+            <FilterInput
+              id="archive-batch"
+              label="Batch"
+              icon={Users}
+              value={batch}
+              onChange={setBatch}
+              placeholder="Batch"
+            />
 
             <div>
-              <label className={labelClass}>Batch</label>
-              <input
-                value={batch}
-                onChange={(e) => setBatch(e.target.value)}
-                placeholder="Batch"
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label className={labelClass}>Exam type</label>
-              <select
+              <label htmlFor="archive-exam-type" className={labelClass}>
+                Exam type
+              </label>
+              <SelectField
+                id="archive-exam-type"
+                icon={ClipboardList}
                 value={examType}
+                placeholder="All exam types"
+                options={EXAM_TYPE_OPTIONS}
                 onChange={(e) => setExamType(e.target.value)}
-                className={inputClass}
-              >
-                <option value="">All exam types</option>
-                {EXAM_TYPES.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className={labelClass}>Section</label>
-              <input
-                value={section}
-                onChange={(e) => setSection(e.target.value)}
-                placeholder="Section"
-                className={inputClass}
               />
             </div>
+
+            <FilterInput
+              id="archive-section"
+              label="Section"
+              icon={LayoutGrid}
+              value={section}
+              onChange={setSection}
+              placeholder="Section"
+            />
           </>
         )}
       </div>
