@@ -1,4 +1,4 @@
-# CampusVault (Metro Archive)
+#  (Metro Archive)
 
 A university resource hub for students. Notes, past question papers, and faculty reviews, all in one place.
 
@@ -36,16 +36,20 @@ MONGODB_URI=your_mongodb_connection_string
 SESSION_SECRET=at_least_32_random_characters
 ```
 
-Open http://localhost:3000. To check the DB connection, hit `/api/test`.
+The development server prints its local URL when you run `npm run dev`.
+To check the database connection, hit `/api/test`.
 
-## Deploy to Vercel
+## Deploy to Netlify or Vercel
 
-Import the repository into Vercel with this directory as the project root and
-use the default Next.js framework settings with `npm run build`.
-Set `MONGODB_URI` and `SESSION_SECRET` in Vercel's environment variables for
-each environment you use (Production and Preview). `SESSION_SECRET` must be at
-least 32 characters. Ensure your MongoDB provider allows connections from
-Vercel. The app requires Node.js 20.9 or newer.
+Connect the repository with this directory as the project root and use the
+platform's Next.js settings with `npm run build`. Set `MONGODB_URI` and
+`SESSION_SECRET` in the platform's environment variables for each environment
+you use. `SESSION_SECRET` must be at least 32 characters. Ensure your MongoDB
+provider allows connections from the deployed app. The app requires Node.js
+20.9 or newer.
+
+This app does not read `APP_URL`. If it is configured in Netlify, remove it
+from the site's environment variables rather than suppressing secret scanning.
 
 ## Folder map
 
