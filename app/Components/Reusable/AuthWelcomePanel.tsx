@@ -45,7 +45,7 @@ export default function AuthWelcomePanel({
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
         <Link
           href="/"
-          aria-label="CampusVault home"
+          aria-label="MUArchive home"
           className="group inline-flex items-center gap-3"
         >
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/15 bg-white/10 shadow-lg shadow-black/10 backdrop-blur-md transition duration-300 group-hover:scale-105 group-hover:bg-white/15">
@@ -123,7 +123,7 @@ export default function AuthWelcomePanel({
 
         <Link
           href="/"
-          aria-label="Visit CampusVault home"
+          aria-label="Visit MUArchive home"
           className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-white/70 transition hover:border-white/25 hover:bg-white/10 hover:text-white"
         >
           <ArrowUpRight size={17} />

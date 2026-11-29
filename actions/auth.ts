@@ -40,7 +40,7 @@ type ActionResponse = {
   errors?: Record<string, string[] | undefined>;
 };
 
-const RESET_COOKIE = "campusvault-password-reset";
+const RESET_COOKIE = "MUArchive-password-reset";
 
 const RESET_COOKIE_OPTIONS = {
   httpOnly: true,

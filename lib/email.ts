@@ -27,9 +27,9 @@ export async function sendPasswordResetCode(
 
     html: `
       <div style="font-family: Arial, sans-serif; max-width: 500px; margin: auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 12px;">
-        <h2 style="color: #991b1b;">CampusVault</h2>
+        <h2 style="color: #991b1b;">MUArchive</h2>
 
-        <p>You requested to reset your CampusVault password.</p>
+        <p>You requested to reset your MUArchive password.</p>
 
         <p>Your verification code is:</p>
 

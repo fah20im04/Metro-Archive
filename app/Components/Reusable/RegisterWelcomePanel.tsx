@@ -22,7 +22,7 @@ interface RegisterWelcomePanelProps {
 export default function RegisterWelcomePanel({
   title,
   description,
-  badgeText = "Join CampusVault",
+  badgeText = "Join MUArchive",
   children,
 }: RegisterWelcomePanelProps) {
   return (
@@ -152,7 +152,7 @@ export default function RegisterWelcomePanel({
           href="/"
           className="mt-5 inline-flex items-center gap-2 text-xs text-blue-100/60 transition hover:text-white"
         >
-          <span>CampusVault</span>
+          <span>MUArchive</span>
           <span>·</span>
           <span>Your campus, organized</span>
           <ArrowUpRight size={13} />

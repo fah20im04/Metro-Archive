@@ -394,7 +394,7 @@ export default function UserManagement({
           </h1>
 
           <p className="mt-2 text-sm text-muted">
-            Manage student and administrator accounts across CampusVault.
+            Manage student and administrator accounts across MUArchive.
           </p>
         </div>
 

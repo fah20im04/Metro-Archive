@@ -269,7 +269,7 @@ export default function Register() {
             />
 
             <span className="text-xs leading-5 text-muted">
-              I agree to use CampusVault responsibly and respect the academic
+              I agree to use MUArchive responsibly and respect the academic
               resources shared by the university community.
             </span>
           </label>

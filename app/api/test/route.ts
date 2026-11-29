@@ -7,7 +7,7 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      message: "CampusVault connected to MongoDB successfully!",
+      message: "MUArchive connected to MongoDB successfully!",
     });
   } catch (error) {
     console.error("MongoDB connection failed:", error);

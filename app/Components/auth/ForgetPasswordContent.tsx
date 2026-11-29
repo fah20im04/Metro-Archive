@@ -100,7 +100,7 @@ export default function ForgotPasswordContent() {
 
           <div className="mb-7">
             <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-2">
-              CampusVault Security
+              MUArchive Security
             </p>
 
             <h1 className="text-2xl font-bold tracking-tight">
@@ -258,7 +258,7 @@ export default function ForgotPasswordContent() {
         </div>
 
         <p className="text-center text-xs text-muted-foreground mt-6">
-          CampusVault · University Archive
+          MUArchive · University Archive
         </p>
       </div>
     </main>

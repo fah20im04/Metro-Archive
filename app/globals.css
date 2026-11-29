@@ -506,3 +506,10 @@ button:disabled,
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Prevent global anchor styles from interfering with button links */
+a.btn-primary,
+a.btn-accent,
+a.btn-quiet {
+  text-decoration: none !important;
+}

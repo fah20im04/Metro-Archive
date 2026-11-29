@@ -1,7 +1,7 @@
 
 import { SignJWT, jwtVerify } from "jose";
 
-export const SESSION_COOKIE = "campusvault_session";
+export const SESSION_COOKIE = "MUArchive_session";
 
 const SESSION_DURATION = 60 * 60 * 24 * 7;
 
