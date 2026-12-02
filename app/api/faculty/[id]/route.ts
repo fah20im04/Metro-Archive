@@ -77,8 +77,7 @@ export async function GET(
       success: true,
       data: faculty,
     });
-  } catch (error) {
-    console.error("GET SINGLE FACULTY ERROR:", error);
+  } catch {
 
     return NextResponse.json(
       { success: false, message: "Failed to fetch faculty." },
@@ -155,8 +154,7 @@ export async function PATCH(
       message: "Faculty updated successfully.",
       data: faculty,
     });
-  } catch (error) {
-    console.error("UPDATE FACULTY ERROR:", error);
+  } catch {
 
     return NextResponse.json(
       { success: false, message: "Failed to update faculty." },
@@ -204,8 +202,7 @@ export async function DELETE(
       success: true,
       message: "Faculty deleted successfully.",
     });
-  } catch (error) {
-    console.error("DELETE FACULTY ERROR:", error);
+  } catch {
 
     return NextResponse.json(
       { success: false, message: "Failed to delete faculty." },

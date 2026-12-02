@@ -121,8 +121,7 @@ export async function getTopContributorsAction() {
       success: true,
       contributors: JSON.parse(JSON.stringify(contributors)),
     };
-  } catch (error) {
-    console.error("Get top contributors error:", error);
+  } catch {
 
     return {
       success: false,

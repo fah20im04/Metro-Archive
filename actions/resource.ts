@@ -131,8 +131,7 @@ export async function createNoteAction(data: CreateNoteInput) {
       message: "Notes uploaded successfully.",
       resourceId: resource._id.toString(),
     };
-  } catch (error) {
-    console.error("Create note error:", error);
+  } catch {
 
     return {
       success: false,
@@ -198,8 +197,7 @@ export async function createNoteAction(data: CreateNoteInput) {
         success: true,
         resources: JSON.parse(JSON.stringify(resources)),
       };
-    } catch (error) {
-      console.error("Get resources error:", error);
+    } catch {
 
       return {
         success: false,
@@ -230,8 +228,7 @@ export async function createNoteAction(data: CreateNoteInput) {
       }
 
       return JSON.parse(JSON.stringify(resource));
-    } catch (error) {
-      console.error("Get resource by ID error:", error);
+    } catch {
       return null;
     }
   }
@@ -267,7 +264,6 @@ export async function createNoteAction(data: CreateNoteInput) {
       };
     } catch (error) {
       unstable_rethrow(error);
-      console.error("Get my resources error:", error);
 
       return {
         success: false,
@@ -364,8 +360,7 @@ export async function createNoteAction(data: CreateNoteInput) {
         success: true,
         message: "Resource updated successfully.",
       };
-    } catch (error) {
-      console.error("Update resource error:", error);
+    } catch {
 
       return {
         success: false,
@@ -454,7 +449,6 @@ export async function createNoteAction(data: CreateNoteInput) {
         }
       }
 
-      console.error("Delete resource error:", error);
 
       return {
         success: false,
@@ -605,7 +599,6 @@ export async function toggleResourceLikeAction(
       };
     }
 
-    console.error("Toggle resource like error:", error);
 
     return {
       success: false,
@@ -660,8 +653,7 @@ export async function getResourceLikeStatusAction(resourceId: string) {
       hasLiked: !!like,
       isLoggedIn: true,
     };
-  } catch (error) {
-    console.error("Get resource like status error:", error);
+  } catch {
 
     return {
       success: false,

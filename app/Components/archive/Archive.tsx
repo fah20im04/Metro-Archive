@@ -85,8 +85,8 @@ const Archive = ({ resources, isLoggedIn }: ArchiveProps) => {
 
           return updated;
         });
-      } catch (error) {
-        console.error("Fetch like statuses error:", error);
+      } catch {
+        toast.error("Unable to load resource reactions.");
       }
     };
 
@@ -124,8 +124,8 @@ const Archive = ({ resources, isLoggedIn }: ArchiveProps) => {
 
           return updated;
         });
-      } catch (error) {
-        console.error("Fetch bookmark statuses error:", error);
+      } catch {
+        toast.error("Unable to load bookmark status.");
       }
     };
 
@@ -164,8 +164,7 @@ const Archive = ({ resources, isLoggedIn }: ArchiveProps) => {
       }));
 
       toast.success(result.message);
-    } catch (error) {
-      console.error("Toggle like error:", error);
+    } catch {
       toast.error("Something went wrong. Please try again.");
     } finally {
       setLikingResources((prev) => prev.filter((id) => id !== resourceId));
@@ -200,8 +199,7 @@ const Archive = ({ resources, isLoggedIn }: ArchiveProps) => {
       }));
 
       toast.success(result.message);
-    } catch (error) {
-      console.error("Toggle bookmark error:", error);
+    } catch {
       toast.error("Something went wrong. Please try again.");
     } finally {
       setBookmarkingResources((prev) => prev.filter((id) => id !== resourceId));

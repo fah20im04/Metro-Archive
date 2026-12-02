@@ -144,7 +144,6 @@ export async function registerAction(
       };
     }
 
-    console.error("Registration action error:", error);
 
     return {
       success: false,
@@ -226,8 +225,7 @@ export async function loginAction(
       success: true,
       message: "Login successful.",
     };
-  } catch (error) {
-    console.error("Login action error:", error);
+  } catch {
 
     return {
       success: false,
@@ -272,7 +270,6 @@ export async function forgotPasswordAction(
 
     // Do not reveal whether an account exists
     if (!user) {
-      console.log("Forgot password: No active account found.");
       return {
         success: true,
         message: genericMessage,
@@ -286,7 +283,6 @@ export async function forgotPasswordAction(
         new Date(user.passwordResetSentAt).getTime() <
         60 * 1000
     ) {
-      console.log("Forgot password: Resend cooldown active.");
 
       return {
         success: true,
@@ -316,16 +312,6 @@ export async function forgotPasswordAction(
       "+passwordResetCodeHash +passwordResetExpires +passwordResetAttempts"
     );
 
-    console.log("========== OTP SAVE DEBUG ==========");
-    console.log("Email:", user.email);
-    console.log("User ID:", user._id);
-    console.log(
-      "Hash saved:",
-      !!savedUser?.passwordResetCodeHash
-    );
-    console.log("Expiry saved:", savedUser?.passwordResetExpires);
-    console.log("Attempts:", savedUser?.passwordResetAttempts);
-    console.log("====================================");
 
     // Stop if MongoDB did not persist the OTP
     if (
@@ -340,12 +326,7 @@ export async function forgotPasswordAction(
     try {
       await sendPasswordResetCode(user.email, code);
 
-      console.log(
-        "OTP EMAIL SENT SUCCESSFULLY:",
-        user.email
-      );
     } catch (emailError) {
-      console.error("OTP EMAIL DELIVERY FAILED:", emailError);
 
       // Remove OTP if email delivery fails
       user.passwordResetCodeHash = null;
@@ -363,8 +344,7 @@ export async function forgotPasswordAction(
       success: true,
       message: genericMessage,
     };
-  } catch (error) {
-    console.error("Forgot password action error:", error);
+  } catch {
 
     return {
       success: false,
@@ -407,16 +387,6 @@ export async function verifyResetCodeAction(
 }).select(
   "+passwordResetCodeHash +passwordResetExpires +passwordResetAttempts"
 );
-
-// TEMPORARY DEBUG LOGS
-console.log("========== OTP DEBUG ==========");
-console.log("Verification email:", email);
-console.log("User found:", !!user);
-console.log("OTP hash exists:", !!user?.passwordResetCodeHash);
-console.log("OTP expiry:", user?.passwordResetExpires);
-console.log("OTP attempts:", user?.passwordResetAttempts);
-console.log("Current time:", new Date());
-console.log("================================");
 
 if (
   !user ||
@@ -498,8 +468,7 @@ if (
     };
     
 
-  } catch (error) {
-    console.error("Verify reset code action error:", error);
+  } catch {
 
     return {
       success: false,
@@ -597,8 +566,7 @@ export async function resetPasswordAction(
       success: true,
       message: "Your password has been reset successfully. Please log in.",
     };
-  } catch (error) {
-    console.error("Reset password action error:", error);
+  } catch {
 
     return {
       success: false,
@@ -624,8 +592,7 @@ export async function logoutAction(): Promise<ActionResponse> {
       success: true,
       message: "Logged out successfully.",
     };
-  } catch (error) {
-    console.error("Logout action error:", error);
+  } catch {
 
     return {
       success: false,
@@ -690,7 +657,6 @@ export async function getCurrentUserAction() {
     };
   } catch (error) {
     unstable_rethrow(error);
-    console.error("Get current user action error:", error);
 
     return {
       success: false,

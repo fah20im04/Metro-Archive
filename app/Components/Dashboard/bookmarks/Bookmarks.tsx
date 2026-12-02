@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { getMyBookmarksAction, toggleBookmarkAction } from "@/actions/bookmark";
 
 import BookmarkCard from "../../Reusable/BookmarkCard";
+import { ResourceCardGridSkeleton } from "@/app/Components/Skeletons";
 
 type BookmarkType = "notes" | "question-papers";
 
@@ -69,8 +70,7 @@ export default function Bookmarks() {
         }
 
         setBookmarks((result.bookmarks ?? []) as SavedBookmark[]);
-      } catch (error) {
-        console.error("Load bookmarks error:", error);
+      } catch {
         toast.error("Something went wrong while loading bookmarks.");
       } finally {
         setLoading(false);
@@ -148,8 +148,7 @@ export default function Bookmarks() {
 
         toast.success("Bookmark removed.");
       }
-    } catch (error) {
-      console.error("Remove bookmark error:", error);
+    } catch {
       toast.error("Something went wrong.");
     } finally {
       setRemovingIds((prev) => prev.filter((id) => id !== itemId));
@@ -290,12 +289,7 @@ export default function Bookmarks() {
         </div>
 
         {loading ? (
-          <div className="card flex items-center justify-center rounded-xl py-16">
-            <div className="flex items-center gap-3 text-sm text-muted">
-              <span className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-              Loading your bookmarks...
-            </div>
-          </div>
+          <ResourceCardGridSkeleton type="bookmarks" />
         ) : isNotes ? (
           filteredNotes.length > 0 ? (
             <div className="grid gap-4 lg:grid-cols-2">

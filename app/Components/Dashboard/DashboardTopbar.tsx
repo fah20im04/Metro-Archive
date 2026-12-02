@@ -51,7 +51,6 @@ interface DashboardTopbarProps {
 }
 
 export default function DashboardTopbar({ user }: DashboardTopbarProps) {
-  console.log("user info", user);
 
   const pathname = usePathname();
   const router = useRouter();

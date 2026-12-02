@@ -1,10 +1,5 @@
 import Link from "next/link";
-import {
-  BookOpen,
-  FileText,
-  GraduationCap,
-  Star,
-} from "lucide-react";
+import { BookOpen, FileText, GraduationCap, Star } from "lucide-react";
 import HeroBackground from "./HeroBackground";
 
 export default function Hero() {
@@ -30,7 +25,7 @@ export default function Hero() {
           <span className="text-primary">all in one place.</span>
         </h1>
 
-        <p className="mt-5 max-w-xl text-base leading-relaxed text-white/60 sm:text-lg">
+        <p className="mt-5 max-w-xl text-base leading-relaxed text-black dark:text-white sm:text-lg">
           Semester archives, past question papers, shared notes, and faculty
           insights — curated by students, for students.
         </p>
@@ -39,7 +34,7 @@ export default function Hero() {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/archives"
-            className="group inline-flex items-center gap-2 rounded-full border border-border/70 bg-surface/65 px-4 py-2 text-sm font-medium text-foreground backdrop-blur-md transition hover:border-primary/40 hover:bg-surface/90 hover:text-primary"
+            className="group inline-flex items-center gap-2 rounded-full border border-border/70 bg-surface/65 px-4 py-2 text-sm font-medium text-foreground no-underline! backdrop-blur-md transition hover:border-primary/40 hover:bg-surface/90 hover:text-primary"
           >
             <BookOpen size={15} className="text-primary" />
             <span>Semester Archives</span>
@@ -47,7 +42,7 @@ export default function Hero() {
 
           <Link
             href="/question-bank"
-            className="group inline-flex items-center gap-2 rounded-full border border-border/70 bg-surface/65 px-4 py-2 text-sm font-medium text-foreground backdrop-blur-md transition hover:border-primary/40 hover:bg-surface/90 hover:text-primary"
+            className="group inline-flex items-center gap-2 rounded-full border border-border/70 bg-surface/65 px-4 py-2 text-sm font-medium text-foreground no-underline! backdrop-blur-md transition hover:border-primary/40 hover:bg-surface/90 hover:text-primary"
           >
             <FileText size={15} className="text-accent" />
             <span>Question Bank</span>
@@ -55,7 +50,7 @@ export default function Hero() {
 
           <Link
             href="/faculty"
-            className="group inline-flex items-center gap-2 rounded-full border border-border/70 bg-surface/65 px-4 py-2 text-sm font-medium text-foreground backdrop-blur-md transition hover:border-primary/40 hover:bg-surface/90 hover:text-primary"
+            className="group inline-flex items-center gap-2 rounded-full border border-border/70 bg-surface/65 px-4 py-2 text-sm font-medium text-foreground no-underline! backdrop-blur-md transition hover:border-primary/40 hover:bg-surface/90 hover:text-primary"
           >
             <Star size={15} className="text-primary" />
             <span>Faculty Reviews</span>

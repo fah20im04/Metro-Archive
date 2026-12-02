@@ -78,8 +78,7 @@ export default function FacultyDetails({
       toast.success("Thank you for your like!", {
         description: "Your appreciation has been recorded.",
       });
-    } catch (error) {
-      console.error("Faculty like error:", error);
+    } catch {
       toast.error("Something went wrong. Please try again.");
     } finally {
       setIsLiking(false);

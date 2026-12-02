@@ -1,0 +1,789 @@
+SOFTWARE REQUIREMENTS SPECIFICATION (SRS)
+Project: Metro Archive (MUArchive)
+Document Type: Human-readable Software Requirements Specification
+Version: 1.0
+Document Date: 30 November 2026
+Repository: fah20im04/Metro-Archive
+Prepared For: Project stakeholders, users, developers, testers, and maintainers
+
+
+1. INTRODUCTION
+
+1.1 Purpose
+
+This document describes the intended purpose, scope, behavior, data, interfaces,
+constraints, and quality requirements of Metro Archive. It is based on the
+current source code in this repository and records both implemented features
+and features that are still placeholders or not persistently connected.
+
+The primary audience is the development team, project supervisors, testers,
+future maintainers, and students who will use or evaluate the system.
+
+
+1.2 Project Overview
+
+Metro Archive is a university academic resource platform for Metropolitan
+University. It allows students to:
+
+- create accounts and sign in;
+- browse and upload academic notes and related resources;
+- share and browse previous question papers;
+- save resources and question papers as bookmarks;
+- like academic resources;
+- browse faculty profiles;
+- submit and read faculty reviews;
+- view personal contribution and activity summaries;
+- use an administration portal for users, faculty, archive content, reviews,
+  reports, and system analytics.
+
+The system is intended to centralize academic materials that are otherwise
+scattered across chats and personal drives.
+
+
+1.3 System Definition
+
+The system is a full-stack web application built with Next.js App Router,
+React, and TypeScript. MongoDB with Mongoose is used for persistent data.
+Google Drive or Google Docs links are stored as external resource locations;
+files themselves are not uploaded to the application server.
+
+Authentication uses University ID and password credentials. A signed JSON Web
+Token is stored in an HTTP-only browser cookie for session management.
+
+
+1.4 Glossary
+
+Student: A regular registered user who can upload resources, bookmark items,
+like resources, vote for faculty, and submit faculty reviews.
+
+Admin: A privileged user who manages users, faculty, archives, reviews,
+reports, and platform statistics.
+
+Faculty/Faculty Member: A university teacher represented by a profile in the
+faculty directory.
+
+Resource: An academic item such as notes, a lab report, an assignment,
+a question paper, or another study material.
+
+Question Paper: A past exam paper grouped by course, department, semester,
+batch, section, and examination type.
+
+Bookmark: A student's saved reference to a resource or question paper.
+
+Review: A student's written evaluation of a faculty member. Reviews require
+administrative approval before they become publicly visible.
+
+SRS: Software Requirements Specification.
+
+
+2. OVERALL DESCRIPTION
+
+2.1 Product Perspective
+
+Metro Archive is a web application consisting of a public website, a protected
+student dashboard, an administration dashboard, server actions, REST API
+routes, MongoDB models, validation schemas, and reusable UI components.
+
+The application is organized as follows:
+
+- app/: Next.js pages, layouts, UI components, and API routes;
+- app/(public)/: public-facing pages;
+- app/dashboard/: authenticated dashboard pages;
+- app/Components/: shared, public, student, and admin UI components;
+- actions/: server-side business operations;
+- models/: Mongoose schemas and indexes;
+- lib/: database connection, authentication, validation, and email helpers;
+- public/: logos, banners, faculty photographs, and other static assets.
+
+
+2.2 User Classes
+
+2.2.1 Guest
+
+Guests may access the home page, public faculty directory, faculty details,
+archives, question-bank public views, authentication pages, and about-us page.
+Some resource or question-paper operations require sign-in.
+
+
+2.2.2 Student
+
+Students may register, sign in, sign out, reset a forgotten password, browse
+academic resources and question papers, upload supported resources, manage
+their own resources and question papers, bookmark items, like resources,
+submit faculty reviews, vote for faculty, and view their own contributions.
+
+
+2.2.3 Administrator
+
+Administrators may manage users and account statuses, manage faculty profiles,
+manage resources and question papers, moderate faculty reviews, view student
+and faculty reports, and view platform statistics.
+
+
+2.2.4 Faculty Role
+
+The data model allows a "faculty" role, and the dashboard layout recognizes
+it, but there is no dedicated faculty dashboard implementation in the current
+project. A faculty-role account is redirected away from the dashboard and
+does not receive a role-specific working dashboard.
+
+
+2.3 Operating Environment
+
+- Node.js 20.9 or newer;
+- a modern desktop or mobile browser;
+- MongoDB for data storage;
+- SMTP credentials for password-reset emails;
+- HTTPS is recommended in production;
+- the application can be deployed on Next.js-compatible platforms such as
+  Vercel or Netlify.
+
+
+2.4 External Dependencies
+
+- Mongoose for MongoDB object modeling;
+- bcryptjs for password hashing;
+- jose for JWT creation and verification;
+- Zod for request and form validation;
+- Nodemailer for password-reset email delivery;
+- Google Drive or Google Docs as external resource locations;
+- Tailwind CSS and Lucide React for presentation;
+- Recharts for report and analytics visualizations;
+- Sonner for toast notifications;
+- next-themes for theme selection.
+
+
+2.5 Assumptions and Dependencies
+
+- MongoDB is available and reachable from the application.
+- SESSION_SECRET is at least 32 characters.
+- SMTP environment settings are valid when password reset is used.
+- University Department and Faculty data remain aligned with the configured
+  department IDs.
+- Students provide valid and accessible Google Drive or Google Docs links.
+- The application server has network access to MongoDB and the SMTP provider.
+
+
+3. FUNCTIONAL REQUIREMENTS
+
+3.1 Authentication and Account Management
+
+FR-AUTH-01: The system shall allow a guest to register as a student.
+
+FR-AUTH-02: Registration shall collect name, 3-3-3 formatted University ID,
+email address, password, department, and optional batch.
+
+FR-AUTH-03: The system shall validate registration fields and shall reject
+duplicate University IDs or email addresses.
+
+FR-AUTH-04: Passwords shall be hashed with bcrypt before database storage.
+
+FR-AUTH-05: The system shall allow a user to log in using University ID and
+password.
+
+FR-AUTH-06: The system shall reject login for invalid credentials or a
+non-active account.
+
+FR-AUTH-07: A successful login shall create a seven-day JWT session cookie.
+The cookie shall be HTTP-only and shall use Secure mode in production.
+
+FR-AUTH-08: The system shall allow an authenticated user to retrieve their
+current account information.
+
+FR-AUTH-09: The system shall allow a user to log out by clearing the session
+cookie.
+
+FR-AUTH-10: Password reset shall be initiated from a registered email address.
+The system shall not disclose whether the email belongs to an active account.
+
+FR-AUTH-11: Forgot-password requests shall produce a six-digit reset code,
+valid for five minutes, with a one-minute resend cooldown.
+
+FR-AUTH-12: A reset code shall allow at most five incorrect verification
+attempts.
+
+FR-AUTH-13: After successful verification, the system shall create a
+short-lived password-reset authorization and allow password replacement.
+
+FR-AUTH-14: Password-reset OTP and authorization values shall not be stored
+as plain text.
+
+
+3.2 Public and Shared Pages
+
+FR-PUB-01: The system shall provide a public home page.
+
+FR-PUB-02: The system shall provide an about-us page.
+
+FR-PUB-03: The system shall provide public faculty directory and faculty
+detail pages.
+
+FR-PUB-04: The system shall provide public archive and question-bank pages.
+
+FR-PUB-05: The system shall provide not-found and standard application error
+handling.
+
+FR-PUB-06: The system shall provide light and dark theme choices.
+
+FR-PUB-07: The public interface shall be responsive for mobile, tablet, and
+desktop sizes.
+
+
+3.3 Academic Resource Archive
+
+FR-RES-01: An authenticated student shall be able to upload a note by
+providing course name, course code, department code, title, and a Google Drive
+or Google Docs link.
+
+FR-RES-02: Resource creation shall require a valid URL with HTTPS protocol.
+
+FR-RES-03: The resource model shall support Notes, Lab Report, Assignment,
+Question Paper, and Other resource types.
+
+FR-RES-04: Anyone using the resource browsing function shall be able to search
+by title, course name, or course code.
+
+FR-RES-05: Resource browsing shall support filtering by course code,
+department code, and resource type.
+
+FR-RES-06: Resources shall be shown from newest to oldest by default.
+
+FR-RES-07: Resource details shall include the uploader name and University ID
+where that information is available.
+
+FR-RES-08: A student shall be able to view the resources uploaded by that
+student.
+
+FR-RES-09: A student shall be able to update only a resource owned by that
+student.
+
+FR-RES-10: An owner or administrator shall be able to delete a resource.
+
+FR-RES-11: Deleting a resource shall remove associated resource-like records.
+
+FR-RES-12: An authenticated student shall be able to like or unlike a
+resource.
+
+FR-RES-13: A user shall have at most one like per resource.
+
+FR-RES-14: The system shall maintain a total like count for each resource.
+
+
+3.4 Question Bank
+
+FR-QB-01: An authenticated user shall be able to view question papers.
+
+FR-QB-02: A student shall be able to upload a question paper with title,
+course name, department, semester, batch, exam type, section, and external
+Google Drive or Google Docs URL.
+
+FR-QB-03: A section shall be required for Quiz exam papers.
+
+FR-QB-04: Semester values shall use a format such as 3.2 or 3.3.
+
+FR-QB-05: Quiz papers shall be unique for a course, batch, semester, and
+section.
+
+FR-QB-06: Midterm, Final, and Other papers shall be unique for a course,
+batch, semester, and exam type.
+
+FR-QB-07: Question papers shall support searching by title, course name,
+department, or batch.
+
+FR-QB-08: Question papers shall support filtering by course name, department,
+semester, batch, section, and exam type.
+
+FR-QB-09: Question papers shall be displayed from newest to oldest.
+
+FR-QB-10: A student shall be able to view question papers uploaded by that
+student.
+
+
+3.5 Bookmarks
+
+FR-BM-01: An authenticated student shall be able to add or remove bookmarks
+for a resource or question paper.
+
+FR-BM-02: The system shall prevent duplicate bookmarks for the same item,
+student, and item type.
+
+FR-BM-03: The system shall show whether the current student has bookmarked an
+item.
+
+FR-BM-04: The system shall show the total bookmark count for an item.
+
+FR-BM-05: A student shall be able to view a combined list of all personal
+bookmarks.
+
+
+3.6 Faculty Directory and Voting
+
+FR-FAC-01: The system shall display active faculty profiles sorted by name.
+
+FR-FAC-02: Faculty browsing shall support search and filtering by department
+and course.
+
+FR-FAC-03: A faculty profile shall include name, designation, department,
+course associations, image, status, and upvote count.
+
+FR-FAC-04: An authenticated student shall be able to upvote a faculty member.
+
+FR-FAC-05: A student shall be allowed only one upvote per faculty member.
+
+FR-FAC-06: A vote and the related faculty upvote count shall be updated
+atomically using a database transaction.
+
+FR-FAC-07: The system shall display top active faculty members ranked by
+upvote count.
+
+FR-FAC-08: An administrator shall be able to create, edit, and delete faculty
+profiles.
+
+FR-FAC-09: Faculty source IDs shall be unique.
+
+
+3.7 Faculty Reviews
+
+FR-REV-01: An authenticated student shall be able to submit a title and
+description for one faculty member.
+
+FR-REV-02: The review title shall contain at least 3 characters and at most
+100 characters.
+
+FR-REV-03: The review description shall contain at least 10 characters and
+at most 1000 characters.
+
+FR-REV-04: A student shall be allowed only one review per faculty member.
+
+FR-REV-05: A newly submitted review shall have Pending status.
+
+FR-REV-06: Only approved reviews shall be publicly visible on a faculty profile.
+
+FR-REV-07: A student shall be able to view the status of reviews submitted by
+that student.
+
+FR-REV-08: An administrator shall be able to approve or reject reviews.
+
+FR-REV-09: An owner or administrator shall be able to delete a review.
+
+
+3.8 Student Dashboard
+
+FR-SD-01: The system shall authenticate students before granting dashboard
+access.
+
+FR-SD-02: The student dashboard shall provide links to archives, question
+bank, faculty directory, bookmarks, contributions, and settings.
+
+FR-SD-03: The student dashboard shall display the number of uploaded question
+papers and the number of saved bookmarks.
+
+FR-SD-04: The student archives view shall show resources uploaded by the
+student and shall provide a resource creation dialog.
+
+FR-SD-05: The student question-bank view shall show uploaded question papers
+and provide an upload dialog.
+
+FR-SD-06: The student contributions view shall show personal resources and
+question papers.
+
+
+3.9 Administration
+
+FR-ADM-01: The system shall restrict administration features to active admin
+accounts.
+
+FR-ADM-02: The admin dashboard shall show total students, faculty, resources,
+and question papers.
+
+FR-ADM-03: Administrators shall be able to search, filter, paginate, create,
+edit, suspend, and activate user accounts.
+
+FR-ADM-04: Administrators shall be able to manage faculty profiles.
+
+FR-ADM-05: Administrators shall be able to view and edit resource and question-
+paper archive entries.
+
+FR-ADM-06: Administrators shall be able to delete resource and question-paper
+entries.
+
+FR-ADM-07: Administrators shall be able to view and moderate faculty reviews.
+
+FR-ADM-08: Administrators shall be able to view student and faculty reports.
+
+FR-ADM-09: Administrators shall be able to filter reports by department,
+batch, designation, date range, or other supported report values.
+
+
+3.10 Settings
+
+FR-SET-01: The settings page shall display the current account information.
+
+FR-SET-02: The settings page shall allow the user to preview a profile image
+locally.
+
+FR-SET-03: The profile image preview shall be limited to 2 MB and an image
+file type.
+
+FR-SET-04: The settings page shall allow front-end display-name editing.
+
+FR-SET-05: Display-name and profile-image changes are currently presentation-
+only; they are not persisted to MongoDB.
+
+FR-SET-06: Account details such as University ID, email, role, department,
+batch, status, and member date shall remain read-only in the settings page.
+
+FR-SET-07: The settings page shall provide logout functionality.
+
+
+4. NON-FUNCTIONAL REQUIREMENTS
+
+NFR-SEC-01: Passwords shall not be stored as plain text.
+
+NFR-SEC-02: Password-reset codes and verified reset authorization tokens shall
+be hashed before storage.
+
+NFR-SEC-03: Session cookies shall be HTTP-only and shall use SameSite=Lax.
+
+NFR-SEC-04: Password-reset cookies shall be HTTP-only and shall use
+SameSite=Strict.
+
+NFR-SEC-05: Protected server actions and admin operations shall verify the
+current session and role.
+
+NFR-SEC-06: The system shall avoid revealing whether an email belongs to an
+existing active account during password recovery.
+
+NFR-SEC-07: The system shall use parameterized Mongoose queries and validation
+before database writes.
+
+NFR-REL-01: Database mutations involving related records, such as voting,
+liking, and deletion with associated data, shall use transactions where
+implemented.
+
+NFR-REL-02: MongoDB connection attempts shall be cached and reused in the
+development process.
+
+NFR-REL-03: Database and external-service failures shall return an explicit
+user-facing error without exposing internal secrets.
+
+NFR-USAB-01: Interface actions shall use clear labels and toast notifications
+for success or failure.
+
+NFR-USAB-02: Forms shall provide field-level validation messages where
+supported.
+
+NFR-USAB-03: The interface shall provide loading, empty, and error states.
+
+NFR-USAB-04: The application shall support both light and dark themes.
+
+NFR-PERF-01: Browsing lists should use database filters and indexes instead of
+fetching and filtering every document in the browser.
+
+NFR-PERF-02: Dashboard and public pages should avoid repeated database
+connections by using the shared MongoDB connection helper.
+
+NFR-COMP-01: The system shall be usable in modern versions of Chrome, Edge,
+Firefox, and Safari.
+
+NFR-COMP-02: The UI shall support screen widths from mobile devices through
+desktop monitors.
+
+NFR-MAIN-01: Configuration secrets shall be read from environment variables,
+not source code.
+
+NFR-MAIN-02: Server and client code shall use TypeScript types and Zod schemas
+for validation.
+
+NFR-DEPLOY-01: The application shall build using npm run build on Node.js
+20.9 or newer.
+
+NFR-DEPLOY-02: Required environment variables shall include MONGODB_URI and
+SESSION_SECRET. Password reset additionally requires SMTP_HOST, SMTP_PORT,
+SMTP_USER, and SMTP_PASSWORD.
+
+
+5. DATA REQUIREMENTS
+
+5.1 Main Data Collections
+
+User
+- name;
+- university ID;
+- email;
+- password hash;
+- role: student, faculty, or admin;
+- department name;
+- batch;
+- account status: pending, active, or suspended;
+- password-reset fields;
+- created and updated timestamps.
+
+Resource
+- course name;
+- course code;
+- department code;
+- resource title;
+- resource type;
+- external Drive URL;
+- uploader reference;
+- optional archive reference;
+- like count;
+- created and updated timestamps.
+
+QuestionPaper
+- title;
+- course name;
+- department name;
+- semester;
+- batch;
+- optional section;
+- exam type;
+- uploader reference;
+- external Drive URL;
+- created and updated timestamps.
+
+Bookmark
+- user reference;
+- item reference;
+- item type: Resource or QuestionPaper;
+- created timestamp.
+
+ResourceLike
+- resource reference;
+- user reference;
+- created and updated timestamps.
+
+Faculty
+- source ID;
+- name;
+- department IDs and names;
+- course IDs;
+- designation;
+- profile image URL;
+- profile status;
+- upvote count;
+- created and updated timestamps.
+
+FacultyVote
+- faculty reference;
+- user reference;
+- created timestamp.
+
+FacultyReview
+- faculty reference;
+- user reference;
+- title;
+- description;
+- status: pending, approved, or rejected;
+- created and updated timestamps.
+
+Additional project files define Course and Department models, although the
+main faculty and registration flows use department configuration in
+app/data/department.ts.
+
+
+5.2 Data Integrity Rules
+
+- University ID and email shall be unique among users.
+- Faculty source IDs shall be unique.
+- One student shall have at most one vote for a faculty member.
+- One student shall have at most one like for a resource.
+- One student shall have at most one bookmark for an item/type pair.
+- One student shall have at most one review per faculty member.
+- Quiz question-paper duplicate rules are based on course, batch, semester,
+  section, and exam type.
+- Non-quiz question-paper duplicate rules are based on course, batch,
+  semester, and exam type.
+
+
+6. EXTERNAL INTERFACE REQUIREMENTS
+
+6.1 User Interface
+
+The user interface shall use a consistent card-and-sidebar design with:
+- top-level navigation;
+- role-specific dashboard navigation;
+- desktop sidebar and mobile menu;
+- search and filter controls;
+- modal forms;
+- pagination where lists are large;
+- toast messages;
+- light/dark themes.
+
+
+6.2 REST API Interfaces
+
+- POST /api/auth/register: register a student account;
+- POST /api/auth/login: create a session;
+- POST /api/auth/logout: clear the session;
+- GET /api/auth/me: retrieve or clear current session information;
+- GET /api/faculty: search and paginate active faculty;
+- POST /api/faculty: create faculty as an administrator;
+- GET /api/faculty/[id]: fetch one faculty profile;
+- PATCH /api/faculty/[id]: update faculty as an administrator;
+- DELETE /api/faculty/[id]: delete faculty as an administrator;
+- GET /api/resources: search and filter resources;
+- POST /api/resources: upload a resource;
+- GET /api/question-bank: fetch filtered question papers for a session user;
+- POST /api/question-bank: upload a question paper;
+- GET /api/test: test database connectivity.
+
+Server actions are also used heavily by forms and dashboard components.
+API responses generally follow a success/message/data or success/message/list
+shape.
+
+
+6.3 Database Interface
+
+MongoDB is the primary database. Mongoose connects through MONGODB_URI and
+returns errors if the setting is absent. MongoDB connection reuse is
+implemented for Next.js development.
+
+
+6.4 Email Interface
+
+Password-reset emails are sent through SMTP using Nodemailer. The configured
+sender and credentials come from environment variables.
+
+
+7. SECURITY AND AUTHORIZATION REQUIREMENTS
+
+AUTHZ-01: Public pages shall not require login.
+
+AUTHZ-02: Student operations shall require an active student session.
+
+AUTHZ-03: Admin operations shall require an active admin session.
+
+AUTHZ-04: Resource updates shall be restricted to the uploader.
+
+AUTHZ-05: Resource deletion shall permit the owner or an admin.
+
+AUTHZ-06: Review deletion shall permit the review owner or an admin.
+
+AUTHZ-07: Faculty review moderation shall be restricted to admins.
+
+AUTHZ-08: Admin user, faculty, archive, review, and report pages shall verify
+the role on the server rather than relying only on hidden links.
+
+
+8. CURRENT LIMITATIONS AND UNFINISHED AREAS
+
+The following items are known from the implementation and should be recorded
+as requirements gaps rather than current behavior:
+
+- The Settings display-name and profile-image controls are front-end-only and
+  do not update MongoDB.
+- The README says archives and question-bank content was coming soon, but the
+  repository now contains implemented question-paper, resource, bookmark,
+  and archive-dashboard functionality.
+- No dedicated faculty dashboard exists even though the user model includes a
+  faculty role.
+- The settings page treats account status as active and does not expose status
+  editing.
+- The repository contains no automated test files for a test runner.
+- No upload-to-file-storage feature exists. Academic files are represented by
+  external Google Drive or Google Docs links.
+- No separate Archive Mongoose model is used by the main resource implementation,
+  even though resource documents contain an optional archiveId field.
+- OTP implementation contains debug logging and repeated verification logic that
+  may need cleanup and hardening before production release.
+- User account creation by admins and some report features are implemented in
+  server actions, but end-to-end behavior should be tested before release.
+- Placeholders and TODO comments exist for supporting content and some UI copy,
+  but they do not define a required functional behavior.
+
+
+9. ACCEPTANCE CRITERIA
+
+The system should be accepted only when the following core scenarios pass:
+
+AC-01: A guest can register with a valid department and University ID and can
+then sign in.
+
+AC-02: An active account can complete the full forgot-password flow using a
+received SMTP code.
+
+AC-03: A student can create, view, update, and delete an owned resource.
+
+AC-04: An administrator can create, edit, and delete faculty profiles.
+
+AC-05: A student can like and unlike a resource exactly once at a time.
+
+AC-06: A student can add and remove bookmarks and see the saved item count.
+
+AC-07: A student can upload a valid question paper and duplicate papers are
+rejected according to exam type.
+
+AC-08: A student can submit a faculty review and an administrator can approve
+or reject it.
+
+AC-09: Only approved reviews appear on public faculty detail pages.
+
+AC-10: A student can vote only once for a faculty member.
+
+AC-11: An unauthorized user cannot access admin-only actions or pages.
+
+AC-12: The application starts with Node.js 20.9 or newer and all required
+environment variables are configured.
+
+AC-13: The application builds successfully using npm run build.
+
+AC-14: Mobile and desktop views remain readable and navigate without layout
+overflow or blocked controls.
+
+
+10. TESTING REQUIREMENTS
+
+Although no automated test suite is currently included, the project should add
+tests for at least:
+
+- registration validation;
+- duplicate University ID and email handling;
+- login and session-cookie behavior;
+- forgot-password cooldown, OTP expiry, attempt limits, and reset success;
+- student and admin authorization;
+- resource create/read/update/delete behavior;
+- resource like uniqueness;
+- bookmark uniqueness;
+- question-paper validation and duplicate prevention;
+- faculty CRUD authorization;
+- faculty vote uniqueness;
+- faculty review creation, approval, rejection, and deletion;
+- admin report and dashboard counts;
+- settings behavior, with persistence either added or explicitly excluded;
+- mobile and desktop responsive rendering.
+
+Recommended test levels are unit tests for validation and helpers, integration
+tests for server actions and API routes, and browser tests for authentication,
+dashboard, search, upload, and moderation flows.
+
+
+11. DEPLOYMENT REQUIREMENTS
+
+- Install dependencies with npm install.
+- Set MONGODB_URI.
+- Set SESSION_SECRET to at least 32 characters.
+- Set SMTP_HOST, SMTP_PORT, SMTP_USER, and SMTP_PASSWORD for password reset.
+- Set NODE_ENV to production in deployed environments.
+- Ensure that MongoDB network access allows the deployment host.
+- Run npm run build before deployment.
+- Run npm run start to serve a built application.
+- Run npm run dev for local development.
+
+
+12. DOCUMENT MAINTENANCE
+
+This SRS should be updated whenever requirements change, including:
+- adding or removing user roles;
+- replacing external Google Drive resources with file storage;
+- persisting settings;
+- adding a faculty dashboard;
+- changing duplicate rules;
+- changing approval workflows;
+- adding new report types;
+- changing environment configuration;
+- adding automated tests or quality gates.
+
+
+END OF DOCUMENT

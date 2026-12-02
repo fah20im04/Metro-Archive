@@ -78,8 +78,7 @@ export async function getQuestionPapersAction(
       message: "Question papers fetched successfully.",
       papers: JSON.parse(JSON.stringify(papers)),
     };
-  } catch (error) {
-    console.error("Get question papers error:", error);
+  } catch {
 
     return {
       success: false,
@@ -177,7 +176,6 @@ export async function createQuestionPaperAction(data: unknown) {
       questionPaper: JSON.parse(JSON.stringify(questionPaper)),
     };
   } catch (error: unknown) {
-    console.error("Create Question Paper Error:", error);
 
     if (
       typeof error === "object" &&
@@ -243,7 +241,6 @@ export async function getMyQuestionPapersAction() {
     };
   } catch (error) {
     unstable_rethrow(error);
-    console.error("Get my question papers error:", error);
 
     return {
       success: false,

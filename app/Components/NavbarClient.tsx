@@ -13,6 +13,7 @@ import {
   UserCircle,
 } from "lucide-react";
 import { useTheme } from "next-themes";
+import { toast } from "sonner";
 
 import { logoutAction } from "@/actions/auth";
 import Image from "next/image";
@@ -123,7 +124,7 @@ export default function NavbarClient({ currentUser }: NavbarClientProps) {
       const result = await logoutAction();
 
       if (!result.success) {
-        console.error(result.message);
+        toast.error("Unable to log out. Please try again.");
         return;
       }
 
@@ -131,8 +132,8 @@ export default function NavbarClient({ currentUser }: NavbarClientProps) {
 
       router.replace("/");
       router.refresh();
-    } catch (error) {
-      console.error("Logout failed:", error);
+    } catch {
+      toast.error("Unable to log out. Please try again.");
     } finally {
       setLoggingOut(false);
     }
@@ -306,7 +307,7 @@ export default function NavbarClient({ currentUser }: NavbarClientProps) {
                 href={link.href}
                 onClick={closeMenus}
                 aria-current={isActive(link.href) ? "page" : undefined}
-                className={`rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                className={`rounded-lg px-3 py-2.5 text-sm font-medium no-underline! transition ${
                   isActive(link.href)
                     ? "bg-primary-light text-primary"
                     : "text-foreground hover:bg-surface-secondary hover:text-primary"
@@ -342,7 +343,7 @@ export default function NavbarClient({ currentUser }: NavbarClientProps) {
                   <Link
                     href={dashboard}
                     onClick={closeMenus}
-                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground transition hover:bg-surface-secondary"
+                    className="rounded-lg px-3 py-2.5 text-sm font-medium text-foreground no-underline! transition hover:bg-surface-secondary"
                   >
                     Dashboard
                   </Link>
@@ -362,7 +363,7 @@ export default function NavbarClient({ currentUser }: NavbarClientProps) {
                   <Link
                     href="/auth/login"
                     onClick={closeMenus}
-                    className="rounded-lg px-3 py-2.5 text-sm font-semibold text-foreground transition hover:bg-surface-secondary"
+                    className="rounded-lg px-3 py-2.5 text-sm font-semibold text-foreground no-underline! transition hover:bg-surface-secondary"
                   >
                     Sign in
                   </Link>
@@ -370,7 +371,7 @@ export default function NavbarClient({ currentUser }: NavbarClientProps) {
                   <Link
                     href="/auth/register"
                     onClick={closeMenus}
-                    className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white! transition hover:bg-blue-700"
+                    className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white! no-underline! transition hover:bg-blue-700"
                   >
                     Get Started
                     <ArrowRight size={16} />

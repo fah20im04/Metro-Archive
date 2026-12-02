@@ -17,6 +17,7 @@ import {
   toggleBookmarkAction,
   getBookmarkStatusesAction,
 } from "@/actions/bookmark";
+import { PublicQuestionBankCardsSkeleton } from "@/app/Components/Skeletons";
 
 interface QuestionPaper {
   _id: string;
@@ -84,7 +85,6 @@ const QuestionBank = ({ isLoggedIn }: QuestionBankProps) => {
 
         setQuestions(result.questionPapers || []);
       } catch (error) {
-        console.error("Fetch Question Papers Error:", error);
 
         setError(
           error instanceof Error
@@ -126,8 +126,8 @@ const QuestionBank = ({ isLoggedIn }: QuestionBankProps) => {
 
           return updated;
         });
-      } catch (error) {
-        console.error("Fetch question bookmark statuses error:", error);
+      } catch {
+        toast.error("Unable to load bookmark status.");
       }
     };
 
@@ -166,8 +166,7 @@ const QuestionBank = ({ isLoggedIn }: QuestionBankProps) => {
       }));
 
       toast.success(result.message);
-    } catch (error) {
-      console.error("Toggle question bookmark error:", error);
+    } catch {
       toast.error("Something went wrong. Please try again.");
     } finally {
       setBookmarkingQuestions((prev) => prev.filter((id) => id !== questionId));
@@ -347,11 +346,7 @@ const QuestionBank = ({ isLoggedIn }: QuestionBankProps) => {
 
         {/* Loading State */}
         {loading && (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="card h-64 animate-pulse rounded-xl" />
-            ))}
-          </div>
+          <PublicQuestionBankCardsSkeleton />
         )}
 
         {/* Error State */}

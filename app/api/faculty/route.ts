@@ -130,8 +130,7 @@ export async function GET(request: NextRequest) {
         totalPages: Math.ceil(total / limit),
       },
     });
-  } catch (error) {
-    console.error("GET FACULTY ERROR:", error);
+  } catch {
 
     return NextResponse.json(
       { success: false, message: "Failed to fetch faculty." },
@@ -193,7 +192,6 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
-    console.error("CREATE FACULTY ERROR:", error);
 
     if (
       error instanceof mongoose.mongo.MongoServerError &&

@@ -253,29 +253,31 @@ small {
   font-size: 0.8125rem;
 }
 
-a {
-  color: var(--primary);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-  text-underline-offset: 0.2em;
-  transition:
-    color 0.15s ease,
-    text-decoration-color 0.15s ease;
-}
+@layer base {
+  a {
+    color: var(--primary);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-underline-offset: 0.2em;
+    transition:
+      color 0.15s ease,
+      text-decoration-color 0.15s ease;
+  }
 
-a:hover {
-  color: var(--primary-hover);
-  text-decoration-color: currentColor;
-}
+  a:hover {
+    color: var(--primary-hover);
+    text-decoration-color: currentColor;
+  }
 
-/* Links styled as buttons, nav items, or cards opt out of underlines */
-a.btn-primary,
-a.btn-accent,
-a.btn-quiet,
-nav a,
-a.card {
-  text-decoration: none;
+  /* Links styled as buttons, nav items, or cards opt out of underlines */
+  a.btn-primary,
+  a.btn-accent,
+  a.btn-quiet,
+  nav a,
+  a.card {
+    text-decoration: none;
+  }
 }
 
 hr {
@@ -322,8 +324,7 @@ hr {
 
 input,
 textarea,
-select,
-button {
+select {
   font: inherit;
   letter-spacing: inherit;
 }
@@ -359,20 +360,24 @@ textarea::placeholder {
   color: var(--muted-foreground);
 }
 
-button {
-  cursor: pointer;
-}
+@layer base {
+  button {
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+  }
 
-button:disabled,
-[aria-disabled="true"] {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
 
-:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 3px;
-  border-radius: 2px;
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
 }
 
 /* =========================================

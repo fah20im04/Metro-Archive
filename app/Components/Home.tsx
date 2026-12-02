@@ -4,6 +4,7 @@ import Hero from "./Hero";
 import TopFaculties from "./home/TopFaculties";
 import TopContributors from "./home/TopContributors";
 import { Suspense } from "react";
+import { TopContributorsSkeleton, TopFacultiesSkeleton } from "./Skeletons";
 
 export default function Home() {
   return (
@@ -11,11 +12,11 @@ export default function Home() {
       <Hero />
 
       <Features />
-      <Suspense fallback={<div>Loading Faculties...</div>}>
+      <Suspense fallback={<TopFacultiesSkeleton />}>
         <TopFaculties />
       </Suspense>
 
-      <Suspense fallback={<div>Loading contributors...</div>}>
+      <Suspense fallback={<TopContributorsSkeleton />}>
         <TopContributors />
       </Suspense>
 

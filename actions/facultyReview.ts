@@ -96,7 +96,6 @@ export async function createFacultyReviewAction(data: unknown) {
       };
     }
 
-    console.error("Create faculty review error:", error);
 
     return {
       success: false,
@@ -130,8 +129,7 @@ export async function getFacultyReviewsAction(facultyId: string) {
       success: true,
       reviews: JSON.parse(JSON.stringify(reviews)),
     };
-  } catch (error) {
-    console.error("Get faculty reviews error:", error);
+  } catch {
 
     return {
       success: false,
@@ -167,8 +165,7 @@ export async function getMyFacultyReviewsAction() {
       success: true,
       reviews: JSON.parse(JSON.stringify(reviews)),
     };
-  } catch (error) {
-    console.error("Get my faculty reviews error:", error);
+  } catch {
 
     return {
       success: false,
@@ -230,8 +227,7 @@ export async function updateFacultyReviewStatusAction(data: unknown) {
       success: true,
       message: `Review ${status} successfully.`,
     };
-  } catch (error) {
-    console.error("Update faculty review status error:", error);
+  } catch {
 
     return {
       success: false,
@@ -292,8 +288,7 @@ export async function deleteFacultyReviewAction(reviewId: string) {
       success: true,
       message: "Review deleted successfully.",
     };
-  } catch (error) {
-    console.error("Delete faculty review error:", error);
+  } catch {
 
     return {
       success: false,

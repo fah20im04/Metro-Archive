@@ -9,13 +9,12 @@ export async function GET() {
       success: true,
       message: "MUArchive connected to MongoDB successfully!",
     });
-  } catch (error) {
-    console.error("MongoDB connection failed:", error);
+  } catch {
 
     return NextResponse.json(
       {
         success: false,
-        message: "Database connection failed. Check the server logs.",
+        message: "Database connection failed.",
       },
       { status: 500 }
     );

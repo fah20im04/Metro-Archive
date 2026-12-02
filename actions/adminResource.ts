@@ -126,8 +126,7 @@ export async function getAdminResourcesAction({
         limit: pageLimit,
       },
     };
-  } catch (error) {
-    console.error("getAdminResourcesAction error:", error);
+  } catch {
 
     return {
       success: false,
@@ -197,8 +196,7 @@ export async function updateAdminResourceAction(
       message: "Resource updated successfully.",
       resource: JSON.parse(JSON.stringify(updatedResource)),
     };
-  } catch (error) {
-    console.error("updateAdminResourceAction error:", error);
+  } catch {
 
     return {
       success: false,
@@ -227,8 +225,7 @@ export async function deleteAdminResourceAction(resourceId: string) {
     }
 
     return result;
-  } catch (error) {
-    console.error("deleteAdminResourceAction error:", error);
+  } catch {
 
     return {
       success: false,
@@ -315,8 +312,7 @@ export async function getAdminQuestionPapersAction({
         limit: pageLimit,
       },
     };
-  } catch (error) {
-    console.error("getAdminQuestionPapersAction error:", error);
+  } catch {
 
     return {
       success: false,
@@ -431,8 +427,7 @@ export async function updateAdminQuestionPaperAction(
       message: "Question paper updated successfully.",
       paper: JSON.parse(JSON.stringify(updatedPaper)),
     };
-  } catch (error) {
-    console.error("updateAdminQuestionPaperAction error:", error);
+  } catch {
 
     return {
       success: false,
@@ -477,8 +472,7 @@ export async function deleteAdminQuestionPaperAction(paperId: string) {
       success: true,
       message: "Question paper deleted successfully.",
     };
-  } catch (error) {
-    console.error("deleteAdminQuestionPaperAction error:", error);
+  } catch {
 
     return {
       success: false,

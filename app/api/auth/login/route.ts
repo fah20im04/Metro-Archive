@@ -119,8 +119,7 @@ export async function POST(request: NextRequest) {
     );
 
     return response;
-  } catch (error: unknown) {
-    console.error("Login error:", error);
+  } catch {
 
     return NextResponse.json(
       {

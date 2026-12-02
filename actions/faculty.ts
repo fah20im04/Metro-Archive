@@ -72,7 +72,6 @@ export async function getFacultyById(id: string) {
     return JSON.parse(JSON.stringify(faculty));
   } catch (error) {
     unstable_rethrow(error);
-    console.error("Get faculty by ID error:", error);
     return null;
   }
 }
@@ -113,7 +112,6 @@ export async function getFacultyAction() {
   } catch (error) {
   unstable_rethrow(error);
 
-  console.error("Get faculty error:", error);
 
   return {
     success: false,
@@ -238,7 +236,6 @@ export async function voteFacultyAction(facultyId: string) {
 
     return response;
   } catch (error: unknown) {
-    console.error("Faculty voting error:", error);
 
     const errorCode =
       typeof error === "object" && error !== null && "code" in error
@@ -293,8 +290,7 @@ export async function getFacultyVoteStatusAction(facultyId: string) {
       hasVoted: !!vote,
       isLoggedIn: true,
     };
-  } catch (error) {
-    console.error("Vote status error:", error);
+  } catch {
 
     return {
       success: false,
@@ -363,8 +359,7 @@ export async function getFacultyFormOptionsAction() {
         name: department.name,
       })),
     };
-  } catch (error) {
-    console.error("Get faculty form options error:", error);
+  } catch {
 
     return {
       success: false as const,
@@ -440,8 +435,7 @@ export async function createFacultyAction(data: unknown) {
       message: "Faculty profile created successfully.",
       facultyId: faculty._id.toString(),
     };
-  } catch (error) {
-    console.error("Create faculty error:", error);
+  } catch {
 
     return {
       success: false,
@@ -511,8 +505,7 @@ export async function updateFacultyAction(
       success: true,
       message: "Faculty profile updated successfully.",
     };
-  } catch (error) {
-    console.error("Update faculty error:", error);
+  } catch {
 
     return {
       success: false,
@@ -555,8 +548,7 @@ export async function deleteFacultyAction(id: string) {
       success: true,
       message: "Faculty profile deleted successfully.",
     };
-  } catch (error) {
-    console.error("Delete faculty error:", error);
+  } catch {
 
     return {
       success: false,
@@ -613,8 +605,7 @@ export async function getTopFacultiesAction() {
       success: true,
       faculties: JSON.parse(JSON.stringify(result)),
     };
-  } catch (error) {
-    console.error("Get top faculties error:", error);
+  } catch {
 
     return {
       success: false,

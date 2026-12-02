@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { FileText, GraduationCap, Loader2, AlertCircle } from "lucide-react";
+import { FileText, GraduationCap, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import type { FormEvent } from "react";
 
@@ -22,6 +22,7 @@ import ResourceTable from "./ResourceTable";
 import QuestionPaperTable from "./QuestionPaperTable";
 import ResourceEditModal from "./ResourceEditModal";
 import QuestionPaperEditModal from "./QuestionPaperEditModal";
+import { AdminArchiveTableSkeleton } from "@/app/Components/Skeletons";
 
 import type { TabType, Resource, QuestionPaper, Pagination } from "./types";
 
@@ -200,8 +201,7 @@ export default function ArchiveManagement() {
           setQuestionPapers(result.papers as QuestionPaper[]);
           setPagination(result.pagination);
         }
-      } catch (error) {
-        console.error("Archive management fetch error:", error);
+      } catch {
 
         if (active) {
           toast.error("Something went wrong while loading records.");
@@ -277,8 +277,7 @@ export default function ArchiveManagement() {
 
       setEditingResource(null);
       setRefreshKey((prev) => prev + 1);
-    } catch (error) {
-      console.error(error);
+    } catch {
       toast.error("Something went wrong while updating the resource.");
     } finally {
       setSaving(false);
@@ -324,8 +323,7 @@ export default function ArchiveManagement() {
 
       setEditingPaper(null);
       setRefreshKey((prev) => prev + 1);
-    } catch (error) {
-      console.error(error);
+    } catch {
       toast.error("Something went wrong while updating the question paper.");
     } finally {
       setSaving(false);
@@ -363,8 +361,7 @@ export default function ArchiveManagement() {
       } else {
         setRefreshKey((prev) => prev + 1);
       }
-    } catch (error) {
-      console.error(error);
+    } catch {
       toast.error("Something went wrong while deleting the resource.");
     } finally {
       setDeletingId(null);
@@ -402,8 +399,7 @@ export default function ArchiveManagement() {
       } else {
         setRefreshKey((prev) => prev + 1);
       }
-    } catch (error) {
-      console.error(error);
+    } catch {
       toast.error("Something went wrong while deleting the question paper.");
     } finally {
       setDeletingId(null);
@@ -513,10 +509,7 @@ export default function ArchiveManagement() {
         {/* LOADING */}
 
         {loading ? (
-          <div className="flex min-h-64 flex-col items-center justify-center gap-3">
-            <Loader2 size={28} className="animate-spin text-primary" />
-            <p className="text-sm text-muted-foreground">Loading records...</p>
-          </div>
+          <AdminArchiveTableSkeleton activeTab={activeTab} />
         ) : activeTab === "resources" && resources.length === 0 ? (
           <EmptyState onClear={resetFilters} />
         ) : activeTab === "questionPapers" && questionPapers.length === 0 ? (

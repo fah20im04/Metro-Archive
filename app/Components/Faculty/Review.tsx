@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MessageSquare, UserRound, CalendarDays, Loader2 } from "lucide-react";
+import { MessageSquare, UserRound, CalendarDays } from "lucide-react";
 
 import { getFacultyReviewsAction } from "@/actions/facultyReview";
+import { FacultyReviewsSkeleton } from "@/app/Components/Skeletons";
 
 interface FacultyReview {
   _id: string;
@@ -44,8 +45,7 @@ export default function Review({ facultyId }: ReviewProps) {
         } else {
           setError(result.message || "Failed to load reviews.");
         }
-      } catch (error) {
-        console.error("Fetch faculty reviews error:", error);
+      } catch {
 
         if (isMounted) {
           setError("Something went wrong while loading reviews.");
@@ -85,12 +85,7 @@ export default function Review({ facultyId }: ReviewProps) {
       </div>
 
       {/* Loading */}
-      {isLoading && (
-        <div className="flex items-center justify-center gap-2 rounded-xl border border-border py-12 text-sm text-muted">
-          <Loader2 className="h-5 w-5 animate-spin" />
-          Loading reviews...
-        </div>
-      )}
+      {isLoading && <FacultyReviewsSkeleton />}
 
       {/* Error */}
       {!isLoading && error && (

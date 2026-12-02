@@ -96,7 +96,6 @@ export async function POST(request: NextRequest) {
       { status: 201 }
     );
   } catch (error: unknown) {
-    console.error("Registration error:", error);
 
     // Handle duplicate-key errors caused by simultaneous requests
     if (

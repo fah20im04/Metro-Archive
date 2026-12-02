@@ -125,8 +125,7 @@ const Settings = ({ user }: SettingsProps) => {
 
             router.replace("/");
             router.refresh();
-        } catch (error) {
-            console.error("Logout failed:", error);
+        } catch {
             toast.error("Something went wrong. Please try again.");
         } finally {
             setLoggingOut(false);

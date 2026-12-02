@@ -13,7 +13,6 @@ export default async function Navbar() {
     }
   } catch (error) {
     unstable_rethrow(error);
-    console.error("Navbar authentication error:", error);
   }
 
   return <NavbarClient currentUser={currentUser} />;

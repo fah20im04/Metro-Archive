@@ -14,6 +14,7 @@ import { getMyResourcesAction } from "@/actions/resource";
 import { getMyQuestionPapersAction } from "@/actions/questionPaper";
 
 import ContributionCard from "@/app/Components/Reusable/ContributionCard";
+import { ResourceCardGridSkeleton } from "@/app/Components/Skeletons";
 
 type ContributionType = "notes" | "question-papers";
 
@@ -75,8 +76,7 @@ export default function MyContribution() {
             paperResult.message || "Could not load your question papers.",
           );
         }
-      } catch (error) {
-        console.error("Fetch contributions error:", error);
+      } catch {
         toast.error("Something went wrong while loading contributions.");
       } finally {
         setLoading(false);
@@ -230,12 +230,7 @@ export default function MyContribution() {
         </div>
 
         {loading ? (
-          <div className="card flex items-center justify-center rounded-xl py-16">
-            <div className="flex items-center gap-3 text-sm text-muted">
-              <span className="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-              Loading contributions...
-            </div>
-          </div>
+          <ResourceCardGridSkeleton type="contributions" />
         ) : isNotes ? (
           filteredResources.length > 0 ? (
             <div className="grid gap-4 lg:grid-cols-2">

@@ -1,21 +1,9 @@
 import { Suspense } from "react";
 
 import FacultyCardContainer from "@/app/Components/Faculty/FacultyCardContainer";
+import { FacultyDirectorySkeleton } from "@/app/Components/Skeletons";
 import { getFacultyAction } from "@/actions/faculty";
 import { connection } from "next/server";
-
-function FacultyLoading() {
-  return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {Array.from({ length: 6 }).map((_, index) => (
-        <div
-          key={index}
-          className="h-48 animate-pulse rounded-xl border border-border bg-card"
-        />
-      ))}
-    </div>
-  );
-}
 
 async function FacultyContent() {
   await connection();
@@ -58,7 +46,7 @@ export default function FacultyPage() {
         </div>
 
         {/* Faculty content */}
-        <Suspense fallback={<FacultyLoading />}>
+        <Suspense fallback={<FacultyDirectorySkeleton />}>
           <FacultyContent />
         </Suspense>
       </section>

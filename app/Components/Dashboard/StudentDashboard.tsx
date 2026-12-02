@@ -10,7 +10,6 @@ import {
   Upload,
   Users,
   Library,
-  Search,
   BookMarked,
   TrendingUp,
 } from "lucide-react";
@@ -27,6 +26,7 @@ export default async function StudentDashboard({
 }: StudentDashboardProps) {
   let questionPaperCount = 0;
   let bookmarkCount = 0;
+  let dataLoadError = false;
 
   try {
     const [papersResult, bookmarksResult] = await Promise.all([
@@ -36,13 +36,17 @@ export default async function StudentDashboard({
 
     if (papersResult?.success) {
       questionPaperCount = papersResult.papers?.length ?? 0;
+    } else {
+      dataLoadError = true;
     }
 
     if (bookmarksResult?.success) {
       bookmarkCount = bookmarksResult.bookmarks?.length ?? 0;
+    } else {
+      dataLoadError = true;
     }
-  } catch (error) {
-    console.error("Student dashboard data error:", error);
+  } catch {
+    dataLoadError = true;
   }
 
   const firstName = name?.trim().split(" ")[0] || "Student";
@@ -50,7 +54,7 @@ export default async function StudentDashboard({
   const stats = [
     {
       label: "Question Papers",
-      value: questionPaperCount,
+      value: dataLoadError ? "—" : questionPaperCount,
       description: "Papers you've contributed",
       icon: FileText,
       href: "/dashboard/student/question-bank",
@@ -60,7 +64,7 @@ export default async function StudentDashboard({
     },
     {
       label: "Saved Resources",
-      value: bookmarkCount,
+      value: dataLoadError ? "—" : bookmarkCount,
       description: "Materials saved for later",
       icon: Bookmark,
       href: "/dashboard/student/bookmarks",
@@ -171,6 +175,12 @@ export default async function StudentDashboard({
             <p className="mt-1 text-sm text-muted">
               Your personal academic activity at a glance.
             </p>
+            {dataLoadError && (
+              <p role="alert" className="mt-2 text-sm text-danger">
+                Some dashboard activity could not be loaded. Please try again
+                later.
+              </p>
+            )}
           </div>
 
           <span className="rounded-lg border border-border bg-surface-secondary px-3 py-1.5 text-xs font-medium text-muted">

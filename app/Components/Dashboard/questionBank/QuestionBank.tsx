@@ -66,8 +66,7 @@ const QuestionBank = ({ questions }: QuestionBankProps) => {
       toast.success("Question paper uploaded successfully.");
       setIsModalOpen(false);
       router.refresh();
-    } catch (error) {
-      console.error("Failed to upload question paper:", error);
+    } catch {
       toast.error("Something went wrong while uploading the question paper.");
     }
   };

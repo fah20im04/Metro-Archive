@@ -144,8 +144,7 @@ export default function UserManagement({
 
       setUsers(result.users);
       setPagination(result.pagination);
-    } catch (err) {
-      console.error("Fetch users error:", err);
+    } catch {
       setError("Something went wrong while loading users.");
     } finally {
       setLoading(false);
@@ -305,8 +304,7 @@ export default function UserManagement({
       });
 
       setEditingUser(null);
-    } catch (err) {
-      console.error("Update user error:", err);
+    } catch {
 
       toast.error("Something went wrong while updating the user.", {
         id: toastId,
@@ -362,8 +360,7 @@ export default function UserManagement({
           : `${user.name}'s account has been activated.`,
         { id: toastId },
       );
-    } catch (err) {
-      console.error("Account status error:", err);
+    } catch {
 
       toast.error("Something went wrong while changing account status.", {
         id: toastId,

@@ -55,8 +55,7 @@ export async function getAdminDashboardStatsAction() {
         totalQuestionPapers,
       },
     };
-  } catch (error) {
-    console.error("Admin dashboard stats error:", error);
+  } catch {
 
     return {
       success: false,
@@ -99,8 +98,7 @@ export async function getAdminFacultyReviewsAction() {
       success: true,
       reviews: JSON.parse(JSON.stringify(reviews)),
     };
-  } catch (error) {
-    console.error("Get admin faculty reviews error:", error);
+  } catch {
 
     return {
       success: false,
@@ -214,7 +212,6 @@ export async function getAdminUsersAction(
     };
   } catch (error) {
     unstable_rethrow(error);
-    console.error("Get admin users error:", error);
 
     return {
       success: false,
@@ -328,8 +325,7 @@ export async function updateAdminUserAction(
       success: true,
       message: "User details updated successfully.",
     };
-  } catch (error) {
-    console.error("Update admin user error:", error);
+  } catch {
 
     return {
       success: false,
@@ -415,8 +411,7 @@ export async function updateAdminUserStatusAction(
           ? "Account activated successfully."
           : "Account suspended successfully.",
     };
-  } catch (error) {
-    console.error("Update user status error:", error);
+  } catch {
 
     return {
       success: false,
@@ -567,8 +562,7 @@ export async function getAdminStudentReportsAction(filters?: {
         },
       },
     };
-  } catch (error) {
-    console.error("Admin student reports error:", error);
+  } catch {
 
     return {
       success: false as const,
@@ -680,8 +674,7 @@ export async function getAdminFacultyReportsAction(filters?: {
         },
       },
     };
-  } catch (error) {
-    console.error("Admin faculty reports error:", error);
+  } catch {
 
     return {
       success: false as const,
@@ -733,8 +726,7 @@ export async function getAdminFacultyOverviewAction() {
         totalReviews,
       },
     };
-  } catch (error) {
-    console.error("Admin faculty overview error:", error);
+  } catch {
 
     return {
       success: false as const,

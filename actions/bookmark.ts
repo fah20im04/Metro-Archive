@@ -100,8 +100,7 @@ export async function toggleBookmarkAction(
         ? "Added to bookmarks."
         : "Removed from bookmarks.",
     };
-  } catch (error) {
-    console.error("toggleBookmarkAction error:", error);
+  } catch {
 
     return {
       success: false,
@@ -154,8 +153,7 @@ export async function getBookmarkStatusAction(
       hasBookmarked: Boolean(bookmark),
       bookmarkCount,
     };
-  } catch (error) {
-    console.error("getBookmarkStatusAction error:", error);
+  } catch {
 
     return {
       success: false,
@@ -260,8 +258,7 @@ export async function getBookmarkStatusesAction(
     }
 
     return { success: true, statuses };
-  } catch (error) {
-    console.error("getBookmarkStatusesAction error:", error);
+  } catch {
 
     return {
       success: false,
@@ -365,8 +362,7 @@ export async function getMyBookmarksAction() {
       success: true,
       bookmarks,
     };
-  } catch (error) {
-    console.error("getMyBookmarksAction error:", error);
+  } catch {
 
     return {
       success: false,
